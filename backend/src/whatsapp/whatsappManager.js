@@ -15,24 +15,10 @@ const CHROME_ARGS = [
   '--disable-extensions',
   '--no-first-run',
   '--no-zygote',
-  // big memory saving for small Linux servers; unstable on Windows/macOS desktop Chrome
-  ...(process.platform === 'linux' ? ['--single-process'] : []),
-  '--disable-background-networking',
   '--disable-default-apps',
   '--mute-audio',
-  '--renderer-process-limit=1',
-  '--disable-features=site-per-process,Translate,MediaRouter,OptimizationHints',
-  '--disable-site-isolation-trials',
-  '--disk-cache-size=1',
-  '--blink-settings=imagesEnabled=false', // no profile photos/stickers: the bot only needs text
-  '--disable-software-rasterizer',
-  '--disable-accelerated-2d-canvas',
   '--disable-notifications',
-  '--disable-sync',
-  '--disable-component-update',
-  '--disable-breakpad',
   '--no-default-browser-check',
-  '--js-flags=--max-old-space-size=256',
 ];
 
 class WhatsAppManager {
@@ -74,7 +60,7 @@ class WhatsAppManager {
         dataPath: this.dataPath,
         backupSyncIntervalMs: SESSION_BACKUP_MS,
       }),
-      // Render free has 0.1 CPU, so WhatsApp Web can take minutes to load — allow generous timeouts.
+      // Generous timeouts so slow machines/servers don't give up while WhatsApp Web loads.
       authTimeoutMs: 180000,
       puppeteer: { headless: true, executablePath: this.chromePath, args: CHROME_ARGS, timeout: 180000, protocolTimeout: 300000 },
     });

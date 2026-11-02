@@ -1,27 +1,20 @@
----
-title: WhatsApp AI Bot
-emoji: 💬
-colorFrom: green
-colorTo: gray
-sdk: docker
-app_port: 7860
-pinned: false
----
-
 # WhatsApp AI Bot
 
 WhatsApp auto-reply bot: whatsapp-web.js + Groq (round-robin models) + Neon Postgres, with an admin dashboard.
 
 - `frontend/` — dashboard (HTML/CSS/JS), opens with the `ADMIN_KEY`
 - `backend/src/` — server, WhatsApp client, AI, settings, auth
-- `backend/prompt.txt` — default system prompt
+- `backend/prompt.txt` — fallback system prompt (the dashboard prompt is used when set)
 
-## Run locally
+## Run
 
 ```
 npm install
-npm start          # dashboard at http://localhost:3000 (PORT from .env, default 3000)
+npm start          # dashboard at http://localhost:3000
 ```
+
+Needs a machine that stays on, with ~1 GB free RAM (Chrome + WhatsApp Web).
+A `Dockerfile` is included for VPS / container hosts.
 
 ## Required secrets
 
