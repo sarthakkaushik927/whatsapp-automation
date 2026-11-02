@@ -15,7 +15,8 @@ const CHROME_ARGS = [
   '--disable-extensions',
   '--no-first-run',
   '--no-zygote',
-  '--single-process', // big memory saving; needed to fit in Render free's 512MB
+  // big memory saving for small Linux servers; unstable on Windows/macOS desktop Chrome
+  ...(process.platform === 'linux' ? ['--single-process'] : []),
   '--disable-background-networking',
   '--disable-default-apps',
   '--mute-audio',
@@ -23,6 +24,14 @@ const CHROME_ARGS = [
   '--disable-features=site-per-process,Translate,MediaRouter,OptimizationHints',
   '--disable-site-isolation-trials',
   '--disk-cache-size=1',
+  '--blink-settings=imagesEnabled=false', // no profile photos/stickers: the bot only needs text
+  '--disable-software-rasterizer',
+  '--disable-accelerated-2d-canvas',
+  '--disable-notifications',
+  '--disable-sync',
+  '--disable-component-update',
+  '--disable-breakpad',
+  '--no-default-browser-check',
   '--js-flags=--max-old-space-size=256',
 ];
 
