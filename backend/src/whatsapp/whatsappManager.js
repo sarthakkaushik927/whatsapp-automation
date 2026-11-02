@@ -65,7 +65,9 @@ class WhatsAppManager {
         dataPath: this.dataPath,
         backupSyncIntervalMs: SESSION_BACKUP_MS,
       }),
-      puppeteer: { headless: true, executablePath: this.chromePath, args: CHROME_ARGS },
+      // Render free has 0.1 CPU, so WhatsApp Web can take minutes to load — allow generous timeouts.
+      authTimeoutMs: 180000,
+      puppeteer: { headless: true, executablePath: this.chromePath, args: CHROME_ARGS, timeout: 180000, protocolTimeout: 300000 },
     });
 
     c.on('qr', (qr) => {

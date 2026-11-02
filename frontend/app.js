@@ -171,15 +171,15 @@ function renderStatus() {
   const wa = state.whatsapp;
   const [cls, label] = STATUS[wa.status] || ['', wa.status];
   $('waPill').className = `pill ${cls}`;
-  $('waPill').textContent = `WhatsApp: ${label}`;
+  $('waPill').textContent = label;
+  $('waDot').className = `dot ${cls}`;
   $('waInfo').textContent =
     wa.status === 'ready' && wa.me
       ? `Logged in as ${wa.me.name || 'WhatsApp'} (+${wa.me.number})`
       : wa.status === 'qr'
         ? 'Not linked. Scan the QR code below.'
         : `Status: ${label}`;
-  $('qrImg').classList.toggle('hidden', !wa.qr);
-  $('qrHelp').classList.toggle('hidden', !wa.qr);
+  $('qrWrap').classList.toggle('hidden', !wa.qr);
   if (wa.qr && $('qrImg').src !== wa.qr) $('qrImg').src = wa.qr;
   $('btnRestart').disabled = $('btnRelink').disabled = wa.busy || wa.status === 'disabled';
 
@@ -192,21 +192,23 @@ function renderStatus() {
   $('stMore').textContent = `Up ${h}h ${m}m · ${s.chatsInMemory} chats in AI memory`;
   $('modelActive').textContent = `In rotation: ${state.models.active.join(', ')}`;
 
+  const TAGS = { reply: 'Reply', skip: 'Skipped', error: 'Error', system: 'System' };
   $('log').replaceChildren(
     ...state.activity.map((a) => {
-      const time = new Date(a.t).toLocaleTimeString();
+      const time = new Date(a.t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
       const who = a.name || a.from || '';
-      const line = el('div', { class: a.type });
-      line.append(el('span', { class: 't', textContent: time }));
+      const body = el('div', {}, el('span', { class: 'log-tag', textContent: TAGS[a.type] || a.type }));
       if (a.type === 'reply') {
-        line.append(`${who}: “${a.text}” → “${a.reply}”`, el('span', { class: 'muted', textContent: ` (${a.model})` }));
+        body.append(el('b', { textContent: who }), ` · ${a.model}`);
+        body.append(el('div', { class: 'log-msg', textContent: `“${a.text}”` }));
+        body.append(el('div', { class: 'log-msg', textContent: `↳ ${a.reply}` }));
       } else {
-        line.append(`${who ? who + ': ' : ''}${a.text}`);
+        body.append(`${who ? who + ' — ' : ''}${a.text}`);
       }
-      return line;
+      return el('div', { class: `log-item ${a.type}` }, el('span', { class: 'log-time', textContent: time }), body);
     })
   );
-  if (!state.activity.length) $('log').textContent = 'No activity yet.';
+  if (!state.activity.length) $('log').replaceChildren(el('div', { class: 'log-empty', textContent: 'No activity yet.' }));
 }
 
 async function refresh() {
@@ -233,6 +235,15 @@ function start() {
   clearInterval(timer);
   timer = setInterval(refresh, 3000);
 }
+
+// ---------- Tabs ----------
+function showTab(name) {
+  document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
+  document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('active', p.dataset.panel === name));
+  try { localStorage.setItem('tab', name); } catch {}
+}
+document.querySelectorAll('#tabs button').forEach((b) => (b.onclick = () => showTab(b.dataset.tab)));
+try { const t = localStorage.getItem('tab'); if (t) showTab(t); } catch {}
 
 // ---------- Inputs ----------
 $('enabled').onchange = (e) => { cfg.enabled = e.target.checked; markDirty(); };
