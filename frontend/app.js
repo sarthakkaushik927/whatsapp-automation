@@ -348,7 +348,11 @@ $('testBtn').onclick = async () => {
     $('testBtn').disabled = false;
   }
 };
-$('testText').onkeydown = $('testCtx').onkeydown = (e) => e.key === 'Enter' && $('testBtn').click();
+for (const id of ['testText', 'testCtx']) {
+  $(id).addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') $('testBtn').click();
+  });
+}
 
 window.addEventListener('beforeunload', (e) => {
   if (cfg && JSON.stringify(cfg) !== saved) e.preventDefault();
