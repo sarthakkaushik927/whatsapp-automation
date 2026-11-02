@@ -15,6 +15,7 @@ const CHROME_ARGS = [
   '--disable-extensions',
   '--no-first-run',
   '--no-zygote',
+  '--single-process', // big memory saving; needed to fit in Render free's 512MB
   '--disable-background-networking',
   '--disable-default-apps',
   '--mute-audio',
