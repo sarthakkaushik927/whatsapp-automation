@@ -65,6 +65,21 @@ $('logoutAdmin').onclick = async () => {
   showLogin();
 };
 
+// ---------- Instant save for one setting (lists, switches, modes) ----------
+async function saveNow(key, message = 'Saved ✓') {
+  try {
+    const res = await api('/api/settings', { [key]: cfg[key] });
+    cfg[key] = structuredClone(res.settings[key]);
+    const snapshot = JSON.parse(saved);
+    snapshot[key] = res.settings[key];
+    saved = JSON.stringify(snapshot); // other unsaved edits (e.g. prompt) stay pending
+    renderSettings();
+    toast(message);
+  } catch (err) {
+    toast(`Not saved: ${err.message}`);
+  }
+}
+
 // ---------- Dirty tracking ----------
 function markDirty() {
   const dirty = JSON.stringify(cfg) !== saved;
@@ -79,7 +94,7 @@ function renderNumbers(listId, key) {
     ...cfg[key].map((n, i) =>
       el('li', {},
         el('span', { class: 'grow', textContent: n.label ? `${n.label} — +${n.number}` : `+${n.number}` }),
-        el('button', { class: 'danger', textContent: 'Remove', onclick: () => { cfg[key].splice(i, 1); renderSettings(); } })
+        el('button', { class: 'btn danger small', textContent: 'Remove', onclick: () => { cfg[key].splice(i, 1); saveNow(key, 'Removed ✓'); } })
       )
     )
   );
@@ -98,7 +113,7 @@ function renderGroups() {
         onchange: () => {
           if (cb.checked) cfg.allowedGroups.push({ id: g.id, name: g.name });
           else cfg.allowedGroups = cfg.allowedGroups.filter((x) => x.id !== g.id);
-          markDirty();
+          saveNow('allowedGroups');
         },
       });
       return el('li', {}, cb, el('span', { class: 'grow', textContent: g.name }), el('span', { class: 'muted', textContent: g.members ? `${g.members} members` : '' }));
@@ -249,10 +264,10 @@ document.querySelectorAll('#tabs button').forEach((b) => (b.onclick = () => show
 try { const t = localStorage.getItem('tab'); if (t) showTab(t); } catch {}
 
 // ---------- Inputs ----------
-$('enabled').onchange = (e) => { cfg.enabled = e.target.checked; markDirty(); };
-$('selfChat').onchange = (e) => { cfg.selfChat = e.target.checked; markDirty(); };
+$('enabled').onchange = (e) => { cfg.enabled = e.target.checked; saveNow('enabled', cfg.enabled ? 'Auto-reply ON ✓' : 'Auto-reply OFF ✓'); };
+$('selfChat').onchange = (e) => { cfg.selfChat = e.target.checked; saveNow('selfChat'); };
 for (const name of ['replyMode', 'groupMode', 'groupTrigger']) {
-  document.querySelectorAll(`input[name=${name}]`).forEach((r) => (r.onchange = () => { cfg[name] = r.value; renderSettings(); }));
+  document.querySelectorAll(`input[name=${name}]`).forEach((r) => (r.onchange = () => { cfg[name] = r.value; saveNow(name); }));
 }
 
 function addNumber(numId, labelId, key) {
@@ -261,7 +276,10 @@ function addNumber(numId, labelId, key) {
   if (cfg[key].some((n) => n.number === number)) return toast('Already in the list');
   cfg[key].push({ number, label: $(labelId).value.trim() });
   $(numId).value = $(labelId).value = '';
-  renderSettings();
+  saveNow(key, 'Added and saved ✓');
+}
+for (const [inputs, btn] of [[['allowNum', 'allowLabel'], 'allowAdd'], [['blockNum', 'blockLabel'], 'blockAdd']]) {
+  for (const id of inputs) $(id).addEventListener('keydown', (e) => { if (e.key === 'Enter') $(btn).click(); });
 }
 $('allowAdd').onclick = () => addNumber('allowNum', 'allowLabel', 'allowedNumbers');
 $('blockAdd').onclick = () => addNumber('blockNum', 'blockLabel', 'blockedNumbers');
