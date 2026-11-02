@@ -1,0 +1,96 @@
+// Decides whether to reply to an incoming message and sends the AI reply.
+const { findNumber } = require('./senderResolver');
+
+class MessageHandler {
+  constructor({ settings, ai, senders, whatsapp, log }) {
+    this.settings = settings;
+    this.ai = ai;
+    this.senders = senders;
+    this.whatsapp = whatsapp;
+    this.log = log;
+  }
+
+  isProcessable(msg) {
+    if (msg.fromMe || msg.isStatus || msg.from === 'status@broadcast') return false;
+    return msg.type === 'chat' && Boolean(msg.body?.trim()); // text only
+  }
+
+  async isGroupTriggered(msg, s) {
+    if (s.groupMode === 'off') return false;
+    if (s.groupMode === 'selected' && !s.allowedGroups.some((g) => g.id === msg.from)) return false;
+    if (s.groupTrigger === 'all') return true;
+
+    const ids = (msg.mentionedIds || []).map((id) => (typeof id === 'string' ? id : id?._serialized));
+    if (ids.some((id) => this.whatsapp.myIds.has(id))) return true;
+    if (msg.hasQuotedMsg) {
+      try {
+        return Boolean((await msg.getQuotedMessage())?.fromMe);
+      } catch {}
+    }
+    return false;
+  }
+
+  // Returns a reason string if a private chat should be skipped, else null.
+  privateChatSkipReason(sender, s) {
+    if (s.replyMode === 'allowlist') return findNumber(sender, s.allowedNumbers) ? null : 'Not in allowed numbers';
+    return findNumber(sender, s.blockedNumbers) ? 'Blocked number' : null;
+  }
+
+  async describeContact(msg, sender, isGroup, s) {
+    try {
+      const contact = await msg.getContact();
+      const saved = contact?.isMyContact ? contact.name : '';
+      const profile = contact?.pushname || '';
+      const label = findNumber(sender, s.allowedNumbers)?.label || '';
+      const name = label || saved || profile || sender;
+
+      if (isGroup) {
+        const groupName = s.allowedGroups.find((g) => g.id === msg.from)?.name || (await msg.getChat())?.name || 'a group';
+        return { name: `${name} @ ${groupName}`, speaker: name,
+          context: `This is the WhatsApp group "${groupName}". The latest message is from "${name}". Reply as a group member would.` };
+      }
+      if (saved || label) {
+        const extra = profile && profile !== (label || saved) ? `, WhatsApp name "${profile}"` : '';
+        return { name, speaker: name, context: `You are chatting with "${label || saved}" (saved in contacts${extra}).` };
+      }
+      return { name, speaker: name,
+        context: `You are chatting with someone NOT saved in contacts${profile ? ` (WhatsApp name "${profile}")` : ''}. Treat them as someone barely known.` };
+    } catch {
+      return { name: sender, speaker: sender, context: '' };
+    }
+  }
+
+  async handle(client, msg) {
+    try {
+      const s = this.settings.get();
+      if (!s.enabled || !this.isProcessable(msg)) return;
+
+      const isGroup = msg.from.endsWith('@g.us');
+      const sender = await this.senders.resolve(client, msg);
+
+      if (isGroup) {
+        if (!(await this.isGroupTriggered(msg, s))) return;
+      } else {
+        const reason = this.privateChatSkipReason(sender, s);
+        if (reason) return this.log.add('skip', { from: sender || msg.from, text: reason });
+      }
+
+      let text = msg.body.trim();
+      if (isGroup) text = text.replace(/@\d+/g, '').trim() || text;
+
+      const who = await this.describeContact(msg, sender, isGroup, s);
+      (await msg.getChat().catch(() => null))?.sendStateTyping().catch(() => {});
+
+      const input = isGroup ? `${who.speaker}: ${text}` : text;
+      const { text: reply, model } = await this.ai.reply(msg.from, input, who.context);
+      if (!reply) return;
+
+      await msg.reply(reply);
+      this.log.add('reply', { from: sender, name: who.name, text, reply, model });
+    } catch (err) {
+      this.log.add('error', { text: `Message handling failed: ${err?.message || err}` });
+    }
+  }
+}
+
+module.exports = { MessageHandler };

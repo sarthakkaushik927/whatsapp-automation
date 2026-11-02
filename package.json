@@ -1,11 +1,11 @@
 {
   "name": "whatsapp-groq-bot",
   "version": "1.0.0",
-  "description": "WhatsApp AI auto-reply bot using whatsapp-web.js + Groq, with session stored in MongoDB",
-  "main": "index.js",
+  "description": "WhatsApp AI auto-reply bot using whatsapp-web.js + Groq, with session stored in Postgres and an admin dashboard",
+  "main": "backend/src/server.js",
   "type": "commonjs",
   "scripts": {
-    "start": "node index.js"
+    "start": "node backend/src/server.js"
   },
   "engines": {
     "node": ">=20"

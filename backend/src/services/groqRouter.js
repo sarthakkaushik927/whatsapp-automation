@@ -17,20 +17,26 @@ function shuffle(list) {
 class GroqRouter {
   constructor({ apiKey, models = [] }) {
     this.groq = new Groq({ apiKey, maxRetries: 0 });
-    this.models = models;
+    this.models = models; // models currently used in rotation
+    this.available = []; // all chat models this API key can use
     this.index = 0;
     this.cooldownUntil = new Map(); // model -> timestamp(ms)
   }
 
-  // Ask Groq which models this API key can use, keep chat models, random order.
+  // Ask Groq which chat models this API key can use (sorted). Does not change the rotation.
   async discoverModels() {
     const res = await this.groq.models.list();
     const ids = (res.data || [])
       .filter((m) => m.active !== false && !NON_CHAT.test(m.id))
-      .map((m) => m.id);
+      .map((m) => m.id)
+      .sort();
     if (!ids.length) throw new Error('Groq returned no chat models');
-    this.setModels(shuffle(ids));
-    return this.models;
+    this.available = ids;
+    return ids;
+  }
+
+  isCoolingDown(model) {
+    return (this.cooldownUntil.get(model) || 0) > Date.now();
   }
 
   setModels(models) {
@@ -94,4 +100,4 @@ class GroqRouter {
   }
 }
 
-module.exports = { GroqRouter };
+module.exports = { GroqRouter, shuffle };

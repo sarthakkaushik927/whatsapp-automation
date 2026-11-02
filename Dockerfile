@@ -18,4 +18,4 @@ RUN npm install --omit=dev && npm cache clean --force
 COPY . .
 
 EXPOSE 3000
-CMD ["node", "index.js"]
+CMD ["node", "backend/src/server.js"]
