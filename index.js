@@ -25,10 +25,19 @@ const DATABASE_URL = env('DATABASE_URL');
 const GROQ_API_KEY = env('GROQ_API_KEY');
 const ADMIN_KEY = env('ADMIN_KEY');
 const ENV_MODELS = env('GROQ_MODELS').split(',').map((m) => m.trim()).filter(Boolean);
-const SYSTEM_PROMPT = env(
-  'SYSTEM_PROMPT',
-  'You are a helpful, friendly WhatsApp assistant. Keep replies short and clear. Reply in the same language the user writes in.'
-);
+// Prompt priority: SYSTEM_PROMPT in env -> prompt.txt file -> built-in default
+const DEFAULT_PROMPT =
+  'You are a helpful, friendly WhatsApp assistant. Keep replies short and clear. Reply in the same language the user writes in.';
+function loadPrompt() {
+  if (env('SYSTEM_PROMPT')) return { text: env('SYSTEM_PROMPT'), from: '.env SYSTEM_PROMPT' };
+  try {
+    const text = require('fs').readFileSync(path.join(__dirname, 'prompt.txt'), 'utf8').trim();
+    if (text) return { text, from: 'prompt.txt' };
+  } catch {}
+  return { text: DEFAULT_PROMPT, from: 'default' };
+}
+const { text: SYSTEM_PROMPT, from: PROMPT_SOURCE } = loadPrompt();
+console.log(`System prompt loaded from ${PROMPT_SOURCE}`);
 const REPLY_IN_GROUPS = env('REPLY_IN_GROUPS', 'false') === 'true';
 const HISTORY_LENGTH = Number(env('HISTORY_LENGTH', '10')) || 10;
 // Only reply to these numbers (digits only, with country code). Empty = reply to everyone.
@@ -92,12 +101,15 @@ app.get('/qr', async (req, res) => {
 app.listen(PORT, () => console.log(`HTTP server on port ${PORT}`));
 
 // ---------- AI ----------
-async function getAiReply(chatId, userText) {
+async function getAiReply(chatId, userText, contactInfo = '') {
   const history = histories.get(chatId) || [];
   history.push({ role: 'user', content: userText });
 
+  const system = [{ role: 'system', content: SYSTEM_PROMPT }];
+  if (contactInfo) system.push({ role: 'system', content: contactInfo });
+
   const { text, model } = await ai.chat(
-    [{ role: 'system', content: SYSTEM_PROMPT }, ...history],
+    [...system, ...history],
     { temperature: 0.7, max_tokens: 500 }
   );
   console.log(`[ai] replied with ${model}`);
@@ -222,7 +234,18 @@ async function start() {
       if (chat.isGroup && !REPLY_IN_GROUPS) return;
 
       chat.sendStateTyping().catch(() => {});
-      const reply = await getAiReply(msg.from, msg.body.trim());
+      // Tell the AI who it is talking to (saved contact name / WhatsApp profile name)
+      let contactInfo = '';
+      try {
+        const c = await msg.getContact();
+        const saved = c?.isMyContact ? c.name : '';
+        const profile = c?.pushname || '';
+        contactInfo = saved
+          ? `You are chatting with "${saved}" (saved in the owner's contacts${profile && profile !== saved ? `, WhatsApp name "${profile}"` : ''}).`
+          : `You are chatting with someone NOT saved in the owner's contacts${profile ? ` (WhatsApp name "${profile}")` : ''}. Treat them as someone he barely knows.`;
+      } catch {}
+
+      const reply = await getAiReply(msg.from, msg.body.trim(), contactInfo);
       if (reply) await msg.reply(reply);
     } catch (err) {
       console.error('Error handling message:', err?.message || err);
