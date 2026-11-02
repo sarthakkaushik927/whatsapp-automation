@@ -2,8 +2,9 @@
 // it is put on cooldown and the next model is tried.
 const Groq = require('groq-sdk');
 
-// Models that are not normal text-chat models (speech, safety classifiers, agent systems).
-const NON_CHAT = /whisper|tts|playai|orpheus|guard|safeguard|compound|distil/i;
+// Excluded from auto rotation: non-chat models (speech, safety classifiers, agent systems)
+// and models too weak to follow a long persona prompt (allam: small, Arabic-focused).
+const NON_CHAT = /whisper|tts|playai|orpheus|guard|safeguard|compound|distil|allam/i;
 
 function shuffle(list) {
   const a = [...list];

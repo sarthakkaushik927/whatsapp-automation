@@ -55,11 +55,19 @@ class MessageHandler {
           context: `This is the WhatsApp group "${groupName}". The latest message is from "${name}". Reply as a group member would.` };
       }
       if (saved || label) {
-        const extra = profile && profile !== (label || saved) ? `, WhatsApp name "${profile}"` : '';
-        return { name, speaker: name, context: `You are chatting with "${label || saved}" (saved in contacts${extra}).` };
+        const who = label || saved;
+        const extra = profile && profile !== who ? `, WhatsApp name "${profile}"` : '';
+        return {
+          name,
+          speaker: name,
+          context:
+            `You are the owner, replying on WhatsApp to "${who}" (saved in contacts${extra}). ` +
+            `The person messaging you is ${who}, NOT the owner — never call them the owner. Reply directly to their last message.`,
+        };
       }
       return { name, speaker: name,
-        context: `You are chatting with someone NOT saved in contacts${profile ? ` (WhatsApp name "${profile}")` : ''}. Treat them as someone barely known.` };
+        context: `You are the owner, replying on WhatsApp to someone NOT saved in contacts${profile ? ` (WhatsApp name "${profile}")` : ''}. ` +
+          'They are not the owner — never call them the owner. Treat them as someone barely known.' };
     } catch {
       return { name: sender, speaker: sender, context: '' };
     }

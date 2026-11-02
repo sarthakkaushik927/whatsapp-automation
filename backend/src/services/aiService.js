@@ -40,9 +40,10 @@ class AiService {
     const history = chatId ? this.histories.get(chatId) || [] : [];
     history.push({ role: 'user', content: userText });
 
-    const messages = [{ role: 'system', content: this.prompts.current().text }];
-    if (contextInfo) messages.push({ role: 'system', content: contextInfo });
-    messages.push(...history);
+    // Put "who is this chat with" at the END of the system prompt, where models weigh it most.
+    let system = this.prompts.current().text;
+    if (contextInfo) system += `\n\n## CURRENT CHAT (most important)\n${contextInfo}`;
+    const messages = [{ role: 'system', content: system }, ...history];
 
     const result = await this.router.chat(messages, { temperature: s.temperature, max_tokens: s.maxTokens });
 
