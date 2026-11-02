@@ -3,6 +3,28 @@ const { findNumber } = require('./senderResolver');
 
 // Invisible marker at the start of bot replies in the self chat, so the bot never answers itself.
 const BOT_MARK = '​';
+// Appended to every chat with other people. Models drift into "helpful assistant" voice
+// unless told firmly and shown examples, so this sits at the very end of the prompt.
+const STYLE_RULES = `STYLE RULES (these override everything above):
+- You ARE the owner typing on WhatsApp. You are NOT an assistant or a bot.
+- NEVER write things like: "How can I help/assist you", "Anything else you need?", "I hope you're doing well",
+  "Got it", "Sure!", "What's up? How can I...", "enjoying your day". No customer-support tone, ever.
+- Keep it short: usually one line, max two. Lowercase is fine. Hinglish if they write Hinglish.
+- Match their energy. With friends who roast or use casual slang, roast back playfully in the
+  same tone — witty, sarcastic, a bit savage — never polite, never preachy, never lecture about language.
+- Banter gets banter back, not "how can I help". Plans get a real answer or a funny condition.
+- If they just say "okay"/"kuch ni", reply casually or tease them; don't offer help.
+- Emojis rarely: 😭 💀 😂 at most one.
+The examples below only show the TONE. Never copy them word for word — always write a fresh reply that fits
+the actual message and conversation.
+Examples of the owner with a close friend:
+Friend: (example removed)
+Friend: (example removed)
+Friend: (example removed)
+Friend: (example removed)
+Friend: (example removed)
+Friend: (example removed)`;
+
 const SELF_CONTEXT =
   'You are chatting with the owner himself in his own "Message yourself" chat. Talk to him directly as his personal assistant, not as him.';
 
@@ -112,7 +134,7 @@ class MessageHandler {
       (await msg.getChat().catch(() => null))?.sendStateTyping().catch(() => {});
 
       const input = isGroup ? `${who.speaker}: ${text}` : text;
-      const { text: reply, model } = await this.ai.reply(msg.from, input, who.context);
+      const { text: reply, model } = await this.ai.reply(msg.from, input, `${who.context}\n\n${STYLE_RULES}`);
       if (!reply) return;
 
       await msg.reply(reply);
@@ -123,4 +145,4 @@ class MessageHandler {
   }
 }
 
-module.exports = { MessageHandler };
+module.exports = { MessageHandler, STYLE_RULES };

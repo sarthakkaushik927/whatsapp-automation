@@ -5,7 +5,7 @@ const QRCode = require('qrcode');
 const wrap = (fn) => (req, res) =>
   Promise.resolve(fn(req, res)).catch((err) => res.status(err.status || 500).json({ error: err.message }));
 
-function createApiRouter({ auth, settings, ai, prompts, whatsapp, senders, log }) {
+function createApiRouter({ auth, settings, ai, prompts, whatsapp, senders, log, styleRules = '' }) {
   const r = express.Router();
 
   r.post('/login', auth.login);
@@ -60,7 +60,10 @@ function createApiRouter({ auth, settings, ai, prompts, whatsapp, senders, log }
     const text = String(req.body?.text || '').trim().slice(0, 2000);
     if (!text) return res.status(400).json({ error: 'Type a message to test' });
     const who = String(req.body?.context || '').trim().slice(0, 300);
-    const { text: reply, model } = await ai.reply(null, text, who ? `You are chatting with ${who}.` : '');
+    const context = who
+      ? `You are the owner, replying on WhatsApp to ${who}. They are NOT the owner — never call them the owner.\n\n${styleRules}`
+      : styleRules;
+    const { text: reply, model } = await ai.reply(null, text, context);
     res.json({ reply, model });
   }));
 

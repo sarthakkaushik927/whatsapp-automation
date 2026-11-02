@@ -10,7 +10,7 @@ const { AiService } = require('./services/aiService');
 const { ActivityLog } = require('./services/activityLog');
 const { SenderResolver } = require('./whatsapp/senderResolver');
 const { WhatsAppManager } = require('./whatsapp/whatsappManager');
-const { MessageHandler } = require('./whatsapp/messageHandler');
+const { MessageHandler, STYLE_RULES } = require('./whatsapp/messageHandler');
 const { createAuth } = require('./http/auth');
 const { createApiRouter } = require('./http/routes');
 
@@ -47,7 +47,7 @@ async function main() {
   app.set('trust proxy', 1);
   app.use(express.json({ limit: '200kb' }));
   app.get('/health', (_req, res) => res.json({ ok: true, whatsapp: whatsapp.status }));
-  app.use('/api', createApiRouter({ auth: createAuth(config.adminKey), settings, ai, prompts, whatsapp, senders, log }));
+  app.use('/api', createApiRouter({ auth: createAuth(config.adminKey), settings, ai, prompts, whatsapp, senders, log, styleRules: STYLE_RULES }));
   app.use(express.static(config.paths.frontend));
 
   app.listen(config.port, () => console.log(`Dashboard on http://localhost:${config.port}`));
