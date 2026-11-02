@@ -1,6 +1,11 @@
 // Decides whether to reply to an incoming message and sends the AI reply.
 const { findNumber } = require('./senderResolver');
 
+// Invisible marker at the start of bot replies in the self chat, so the bot never answers itself.
+const BOT_MARK = '​';
+const SELF_CONTEXT =
+  'You are chatting with the owner himself in his own "Message yourself" chat. Talk to him directly as his personal assistant, not as him.';
+
 class MessageHandler {
   constructor({ settings, ai, senders, whatsapp, log }) {
     this.settings = settings;
@@ -60,10 +65,23 @@ class MessageHandler {
     }
   }
 
-  async handle(client, msg) {
+  async handleSelf(msg, s) {
+    if (!s.selfChat || msg.type !== 'chat') return;
+    const text = msg.body?.trim();
+    if (!text || msg.body.startsWith(BOT_MARK)) return; // empty or the bot's own reply
+
+    const { text: reply, model } = await this.ai.reply('self', text, SELF_CONTEXT);
+    if (!reply) return;
+    await msg.reply(BOT_MARK + reply);
+    this.log.add('reply', { from: 'me', name: 'Message yourself', text, reply, model });
+  }
+
+  async handle(client, msg, opts = {}) {
     try {
       const s = this.settings.get();
-      if (!s.enabled || !this.isProcessable(msg)) return;
+      if (!s.enabled) return;
+      if (opts.self) return await this.handleSelf(msg, s);
+      if (!this.isProcessable(msg)) return;
 
       const isGroup = msg.from.endsWith('@g.us');
       const sender = await this.senders.resolve(client, msg);

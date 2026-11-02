@@ -34,6 +34,7 @@ function sanitize(input, base) {
   const s = { ...base };
   const p = input || {};
   if ('enabled' in p) s.enabled = Boolean(p.enabled);
+  if ('selfChat' in p) s.selfChat = Boolean(p.selfChat);
   if (['everyone', 'allowlist'].includes(p.replyMode)) s.replyMode = p.replyMode;
   if ('allowedNumbers' in p) s.allowedNumbers = cleanNumbers(p.allowedNumbers);
   if ('blockedNumbers' in p) s.blockedNumbers = cleanNumbers(p.blockedNumbers);
@@ -55,6 +56,7 @@ class Settings {
     this.pool = pool;
     this.defaults = sanitize(defaults, {
       enabled: true,
+      selfChat: true,
       replyMode: 'everyone',
       allowedNumbers: [],
       blockedNumbers: [],

@@ -101,7 +101,15 @@ class WhatsAppManager {
       setTimeout(() => this.restart(), 5000);
     });
     c.on('message', (msg) => this.messageHandler?.(c, msg));
+    // Messages you send yourself only fire 'message_create'; pass on just the "Message yourself" chat.
+    c.on('message_create', (msg) => {
+      if (msg.fromMe && this.isSelfChat(msg)) this.messageHandler?.(c, msg, { self: true });
+    });
     return c;
+  }
+
+  isSelfChat(msg) {
+    return this.myIds.has(msg.from) && this.myIds.has(msg.to);
   }
 
   async handleReady(c) {
@@ -113,6 +121,24 @@ class WhatsAppManager {
       if (r?.lid) this.myIds.add(r.lid);
     } catch {}
     this.log.add('system', { text: `WhatsApp ready as ${this.me.name} (+${this.me.number})` });
+    this.ensureSessionSaved(c);
+  }
+
+  // RemoteAuth saves the session once, ~60s after login. That copy can fail if Chrome is
+  // rewriting its database at the same moment, and the next try would be hours later.
+  // So: check, and retry the save a few times until it is in the database.
+  async ensureSessionSaved(c) {
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    await sleep(90000);
+    for (let attempt = 1; attempt <= 6 && c === this.client; attempt++) {
+      if (await this.store.sessionExists({ session: SESSION_NAME }).catch(() => false)) return;
+      try {
+        await c.authStrategy.storeRemoteSession({ emit: true });
+      } catch (err) {
+        this.log.add('error', { text: `Session save attempt ${attempt} failed (${err.code || err.message}); retrying` });
+      }
+      await sleep(30000);
+    }
   }
 
   start() {

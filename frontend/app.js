@@ -136,6 +136,7 @@ function renderModels() {
 
 function renderSettings() {
   $('enabled').checked = cfg.enabled;
+  $('selfChat').checked = cfg.selfChat !== false;
   document.querySelector(`input[name=replyMode][value=${cfg.replyMode}]`).checked = true;
   document.querySelector(`input[name=groupMode][value=${cfg.groupMode}]`).checked = true;
   document.querySelector(`input[name=groupTrigger][value=${cfg.groupTrigger}]`).checked = true;
@@ -247,6 +248,7 @@ try { const t = localStorage.getItem('tab'); if (t) showTab(t); } catch {}
 
 // ---------- Inputs ----------
 $('enabled').onchange = (e) => { cfg.enabled = e.target.checked; markDirty(); };
+$('selfChat').onchange = (e) => { cfg.selfChat = e.target.checked; markDirty(); };
 for (const name of ['replyMode', 'groupMode', 'groupTrigger']) {
   document.querySelectorAll(`input[name=${name}]`).forEach((r) => (r.onchange = () => { cfg[name] = r.value; renderSettings(); }));
 }
