@@ -331,7 +331,10 @@ $('btnClearMem').onclick = async () => {
 
 $('testBtn').onclick = async () => {
   const text = $('testText').value.trim();
-  if (!text) return toast('Type a message first');
+  if (!text) {
+    $('testText').focus();
+    return toast('Type your message in the “Message” box');
+  }
   $('testBtn').disabled = true;
   $('testModel').textContent = 'Thinking…';
   try {
@@ -345,7 +348,7 @@ $('testBtn').onclick = async () => {
     $('testBtn').disabled = false;
   }
 };
-$('testText').onkeydown = (e) => e.key === 'Enter' && $('testBtn').click();
+$('testText').onkeydown = $('testCtx').onkeydown = (e) => e.key === 'Enter' && $('testBtn').click();
 
 window.addEventListener('beforeunload', (e) => {
   if (cfg && JSON.stringify(cfg) !== saved) e.preventDefault();

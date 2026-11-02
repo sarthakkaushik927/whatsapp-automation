@@ -168,11 +168,13 @@
 
       <div class="card">
         <div class="card-head"><h2>Try it</h2><span class="muted small">Nothing is sent on WhatsApp</span></div>
-        <div class="add-row">
-          <input id="testCtx" type="text" placeholder="Pretend to be… (e.g. a close friend Rahul)">
-          <input id="testText" type="text" placeholder="Message, e.g. are you free tomorrow?">
+        <label class="field-label" for="testText">Message</label>
+        <div class="add-row test-row">
+          <input id="testText" type="text" placeholder="e.g. are you free tomorrow?">
           <button id="testBtn" class="btn primary">Send</button>
         </div>
+        <label class="field-label" for="testCtx">Who is sending it? <span class="muted small">(optional)</span></label>
+        <input id="testCtx" type="text" placeholder="e.g. a close friend named Rahul">
         <div class="chat-preview">
           <div id="testOut" class="bubble hidden"></div>
           <span id="testModel" class="muted small"></span>
