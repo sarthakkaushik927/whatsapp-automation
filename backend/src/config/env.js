@@ -14,12 +14,14 @@ const config = {
   adminKey: get('ADMIN_KEY'),
   chromePath: get('PUPPETEER_EXECUTABLE_PATH') || undefined,
   disableWhatsapp: get('DISABLE_WHATSAPP') === 'true', // local dashboard testing only
+  sessionStore: get('SESSION_STORE', 'database') === 'local' ? 'local' : 'database',
 
   paths: {
     root: ROOT,
     frontend: path.join(ROOT, 'frontend'),
     promptFile: path.join(ROOT, 'backend', 'prompt.txt'),
     sessionData: path.join(ROOT, '.wwebjs_auth'),
+    localSession: path.join(ROOT, '.wwebjs_local'),
   },
 
   // Env values are only first-run defaults; dashboard settings (in Postgres) win afterwards.

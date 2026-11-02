@@ -25,12 +25,14 @@ async function main() {
   const whatsapp = new WhatsAppManager({
     store,
     dataPath: config.paths.sessionData,
+    localPath: config.paths.localSession,
+    sessionStore: config.sessionStore,
     chromePath: config.chromePath,
     disabled: config.disableWhatsapp,
     log,
   });
   const handler = new MessageHandler({ settings, ai, senders, whatsapp, log });
-  whatsapp.onMessage((client, msg) => handler.handle(client, msg));
+  whatsapp.onMessage((client, msg, opts) => handler.handle(client, msg, opts));
   whatsapp.onLoggedOut = () => {
     ai.clearMemory();
     senders.clear();

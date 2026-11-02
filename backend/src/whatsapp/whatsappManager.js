@@ -1,7 +1,7 @@
 // Owns the whatsapp-web.js client lifecycle: start, restart, logout/relink, status, QR.
 const fs = require('fs');
 const path = require('path');
-const { Client, RemoteAuth } = require('whatsapp-web.js');
+const { Client, RemoteAuth, LocalAuth } = require('whatsapp-web.js');
 
 const CLIENT_ID = 'groq-bot';
 const SESSION_NAME = `RemoteAuth-${CLIENT_ID}`;
@@ -22,9 +22,12 @@ const CHROME_ARGS = [
 ];
 
 class WhatsAppManager {
-  constructor({ store, dataPath, chromePath, disabled, log }) {
+  // sessionStore: 'database' (RemoteAuth -> Neon, survives redeploys) or 'local' (LocalAuth -> this machine's disk).
+  constructor({ store, dataPath, localPath, sessionStore = 'database', chromePath, disabled, log }) {
     this.store = store;
     this.dataPath = dataPath;
+    this.localPath = localPath;
+    this.useLocal = sessionStore === 'local';
     this.chromePath = chromePath;
     this.disabled = disabled;
     this.log = log;
@@ -53,13 +56,12 @@ class WhatsAppManager {
   }
 
   createClient() {
+    const authStrategy = this.useLocal
+      ? new LocalAuth({ clientId: CLIENT_ID, dataPath: this.localPath })
+      : new RemoteAuth({ clientId: CLIENT_ID, store: this.store, dataPath: this.dataPath, backupSyncIntervalMs: SESSION_BACKUP_MS });
+
     const c = new Client({
-      authStrategy: new RemoteAuth({
-        clientId: CLIENT_ID,
-        store: this.store,
-        dataPath: this.dataPath,
-        backupSyncIntervalMs: SESSION_BACKUP_MS,
-      }),
+      authStrategy,
       // Generous timeouts so slow machines/servers don't give up while WhatsApp Web loads.
       authTimeoutMs: 180000,
       puppeteer: { headless: true, executablePath: this.chromePath, args: CHROME_ARGS, timeout: 180000, protocolTimeout: 300000 },
@@ -84,18 +86,32 @@ class WhatsAppManager {
       if (this.manual || c !== this.client) return;
       this.status = 'disconnected';
       this.log.add('error', { text: `WhatsApp disconnected (${reason}) — restarting` });
-      setTimeout(() => this.restart(), 5000);
+      setTimeout(() => this.restart({ force: true }), 5000);
     });
     c.on('message', (msg) => this.messageHandler?.(c, msg));
     // Messages you send yourself only fire 'message_create'; pass on just the "Message yourself" chat.
-    c.on('message_create', (msg) => {
-      if (msg.fromMe && this.isSelfChat(msg)) this.messageHandler?.(c, msg, { self: true });
+    c.on('message_create', async (msg) => {
+      if (!msg.fromMe) return;
+      if (await this.isSelfChat(c, msg)) this.messageHandler?.(c, msg, { self: true });
     });
     return c;
   }
 
-  isSelfChat(msg) {
-    return this.myIds.has(msg.from) && this.myIds.has(msg.to);
+  // True when a message you sent went to your own "Message yourself" chat.
+  // The chat id can be your phone id (…@c.us) or a hidden id (…@lid), so check several ways.
+  async isSelfChat(c, msg) {
+    const to = msg.to || msg.id?.remote || '';
+    if (!to || to.endsWith('@g.us') || to === 'status@broadcast') return false;
+    if (this.myIds.has(to)) return true;
+    if (this.me?.number && to.split('@')[0] === this.me.number) return true;
+    try {
+      const contact = await c.getContactById(to);
+      if (contact?.isMe) {
+        this.myIds.add(to); // remember for next time
+        return true;
+      }
+    } catch {}
+    return false;
   }
 
   async handleReady(c) {
@@ -107,7 +123,7 @@ class WhatsAppManager {
       if (r?.lid) this.myIds.add(r.lid);
     } catch {}
     this.log.add('system', { text: `WhatsApp ready as ${this.me.name} (+${this.me.number})` });
-    this.ensureSessionSaved(c);
+    if (!this.useLocal) this.ensureSessionSaved(c);
   }
 
   // RemoteAuth saves the session once, ~60s after login. That copy can fail if Chrome is
@@ -132,11 +148,12 @@ class WhatsAppManager {
     const c = this.createClient();
     this.client = c;
     this.status = 'starting';
+    this.startedAt = Date.now();
     c.initialize().catch((err) => {
       if (c !== this.client) return;
       this.status = 'error';
       this.log.add('error', { text: `WhatsApp failed to start: ${err?.message || err}. Retrying in 30s` });
-      setTimeout(() => c === this.client && this.restart(), 30000);
+      setTimeout(() => c === this.client && this.restart({ force: true }), 30000);
     });
   }
 
@@ -148,8 +165,14 @@ class WhatsAppManager {
     if (c) await c.destroy().catch(() => {});
   }
 
-  async restart() {
+  async restart({ force = false } = {}) {
     if (this.busy || this.disabled) return;
+    // Restarting while the session is still downloading/unzipping corrupts the load.
+    const stillStarting = this.status === 'starting' && Date.now() - this.startedAt < 4 * 60 * 1000;
+    if (stillStarting && !force) {
+      this.log.add('system', { text: 'WhatsApp is still starting (loading saved session) — restart ignored, please wait' });
+      return;
+    }
     this.busy = true;
     try {
       this.log.add('system', { text: 'Restarting WhatsApp…' });
@@ -169,8 +192,12 @@ class WhatsAppManager {
       this.status = 'logging_out';
       if (this.client && this.me) await this.client.logout().catch(() => {});
       await this.stop();
-      await this.store.delete({ session: SESSION_NAME }).catch(() => {});
-      fs.rmSync(path.join(this.dataPath, SESSION_NAME), { recursive: true, force: true });
+      if (this.useLocal) {
+        fs.rmSync(path.join(this.localPath, `session-${CLIENT_ID}`), { recursive: true, force: true });
+      } else {
+        await this.store.delete({ session: SESSION_NAME }).catch(() => {});
+        fs.rmSync(path.join(this.dataPath, SESSION_NAME), { recursive: true, force: true });
+      }
       this.onLoggedOut();
       this.log.add('system', { text: 'Logged out. Scan the new QR code to link a number.' });
     } finally {

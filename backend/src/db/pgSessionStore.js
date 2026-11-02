@@ -8,9 +8,27 @@ const crypto = require('crypto');
 const CHUNK = 2 * 1024 * 1024;
 
 class PgStore {
-  constructor({ pool, dataPath }) {
+  constructor({ pool, dataPath, cacheDir }) {
     this.pool = pool;
     this.dataPath = dataPath;
+    // Local copy of the last saved/downloaded zip, so restarts don't re-download it from Neon.
+    this.cacheDir = cacheDir || path.join(path.dirname(dataPath), '.wwebjs_cache');
+  }
+
+  cachePath(session) {
+    return path.join(this.cacheDir, `${session}.zip`);
+  }
+
+  async updateCache(session, fromFile) {
+    try {
+      await fs.promises.mkdir(this.cacheDir, { recursive: true });
+      await fs.promises.copyFile(fromFile, this.cachePath(session));
+    } catch {}
+  }
+
+  async storedHash(session) {
+    const r = await this.pool.query('SELECT hash FROM wa_session_meta WHERE session = $1', [session]);
+    return r.rows[0]?.hash || null;
   }
 
   async init() {
@@ -59,8 +77,7 @@ class PgStore {
     const zipPath = path.join(this.dataPath, `${session}.zip`);
     // Skip the upload if nothing changed (saves Neon storage/history).
     const hash = await this.fileHash(zipPath);
-    const prev = await this.pool.query('SELECT hash FROM wa_session_meta WHERE session = $1', [session]);
-    if (prev.rows[0]?.hash === hash) return;
+    if ((await this.storedHash(session)) === hash) return;
 
     const db = await this.pool.connect();
     try {
@@ -76,6 +93,7 @@ class PgStore {
         [session, hash]
       );
       await db.query('COMMIT');
+      await this.updateCache(session, zipPath);
     } catch (err) {
       await db.query('ROLLBACK').catch(() => {});
       throw err;
@@ -86,12 +104,31 @@ class PgStore {
 
   async extract({ session, path: outPath }) {
     await fs.promises.mkdir(path.dirname(outPath), { recursive: true });
+
+    // Use the local copy if it matches what's in the database (no download needed).
+    const wanted = await this.storedHash(session);
+    const cached = this.cachePath(session);
+    if (wanted && fs.existsSync(cached) && (await this.fileHash(cached)) === wanted) {
+      await fs.promises.copyFile(cached, outPath);
+      console.log('[session] loaded from local cache');
+      return;
+    }
+
+    console.log('[session] downloading from database…');
+    await this.download(session, outPath);
+    if (!wanted || (await this.fileHash(outPath)) === wanted) await this.updateCache(session, outPath);
+    console.log('[session] download complete');
+  }
+
+  async download(session, outPath) {
     const { rows } = await this.pool.query('SELECT idx FROM wa_session_chunks WHERE session = $1 ORDER BY idx', [session]);
     const out = fs.createWriteStream(outPath);
     try {
-      for (const { idx } of rows) {
+      const started = Date.now();
+      for (const [i, { idx }] of rows.entries()) {
         const r = await this.pool.query('SELECT data FROM wa_session_chunks WHERE session = $1 AND idx = $2', [session, idx]);
         if (!out.write(r.rows[0].data)) await new Promise((res) => out.once('drain', res));
+        console.log(`[session] downloaded ${i + 1}/${rows.length} (${Math.round((Date.now() - started) / 1000)}s)`);
       }
     } finally {
       await new Promise((res, rej) => out.end((err) => (err ? rej(err) : res())));

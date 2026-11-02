@@ -182,7 +182,9 @@ function renderStatus() {
         : `Status: ${label}`;
   $('qrWrap').classList.toggle('hidden', !wa.qr);
   if (wa.qr && $('qrImg').src !== wa.qr) $('qrImg').src = wa.qr;
-  $('btnRestart').disabled = $('btnRelink').disabled = wa.busy || wa.status === 'disabled';
+  $('btnRelink').disabled = wa.busy || wa.status === 'disabled';
+  $('btnRestart').disabled = wa.busy || ['disabled', 'starting', 'authenticated'].includes(wa.status);
+  $('btnRestart').title = wa.status === 'starting' ? 'Wait — WhatsApp is still loading' : '';
 
   const s = state.stats;
   $('stReplies').textContent = s.replies;

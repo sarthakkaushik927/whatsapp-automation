@@ -66,12 +66,16 @@ class MessageHandler {
   }
 
   async handleSelf(msg, s) {
-    if (!s.selfChat || msg.type !== 'chat') return;
+    if (msg.body?.startsWith(BOT_MARK)) return; // the bot's own reply
+    const skip = (why) => this.log.add('skip', { from: 'me', name: 'Message yourself', text: why });
+    if (!s.selfChat) return skip('Self chat replies are turned off (Contacts tab)');
+    if (msg.type !== 'chat') return skip(`Not a text message (${msg.type})`);
     const text = msg.body?.trim();
-    if (!text || msg.body.startsWith(BOT_MARK)) return; // empty or the bot's own reply
+    if (!text) return skip('Empty message');
 
+    this.log.add('system', { text: `Self chat: got "${text.slice(0, 60)}", asking AI…` });
     const { text: reply, model } = await this.ai.reply('self', text, SELF_CONTEXT);
-    if (!reply) return;
+    if (!reply) return skip(`AI returned an empty reply (${model})`);
     await msg.reply(BOT_MARK + reply);
     this.log.add('reply', { from: 'me', name: 'Message yourself', text, reply, model });
   }
