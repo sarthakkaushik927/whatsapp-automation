@@ -64,7 +64,22 @@ class GroqRouter {
     return Number.isFinite(secs) && secs > 0 ? secs * 1000 : 60000;
   }
 
+  // If every model is rate-limited, wait for the first one to free up (max 30s) and try once more,
+  // instead of dropping the reply.
   async chat(messages, options = {}) {
+    try {
+      return await this.chatOnce(messages, options);
+    } catch (err) {
+      if (err?.status !== 429) throw err;
+      const soonest = Math.min(...this.models.map((m) => this.cooldownUntil.get(m) || 0)) - Date.now();
+      const wait = Math.min(Math.max(soonest, 1000), 30000);
+      console.warn(`[groq] all models rate-limited — waiting ${Math.round(wait / 1000)}s`);
+      await new Promise((r) => setTimeout(r, wait));
+      return this.chatOnce(messages, options);
+    }
+  }
+
+  async chatOnce(messages, options = {}) {
     if (!this.models.length) throw new Error('No Groq models available');
     const order = this.nextOrder();
     const now = Date.now();
@@ -77,9 +92,16 @@ class GroqRouter {
     let lastErr;
     for (const model of available) {
       try {
-        const res = await this.groq.chat.completions.create({ model, messages, ...options });
+        // gpt-oss models "think" first; low effort leaves room in max_tokens for the actual reply.
+        const extra = model.startsWith('openai/gpt-oss') ? { reasoning_effort: 'low' } : {};
+        const res = await this.groq.chat.completions.create({ model, messages, ...options, ...extra });
         let text = res.choices[0]?.message?.content || '';
         text = text.replace(/<think>[\s\S]*?<\/think>/g, '').trim(); // strip reasoning tags (e.g. qwen)
+        if (!text) {
+          console.warn(`[groq] ${model} returned an empty reply — trying next model`);
+          lastErr = new Error(`${model} returned an empty reply`);
+          continue;
+        }
         return { text, model };
       } catch (err) {
         lastErr = err;

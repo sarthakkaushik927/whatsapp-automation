@@ -63,7 +63,7 @@ function createApiRouter({ auth, settings, ai, prompts, whatsapp, senders, log, 
     const context = who
       ? `You are the owner, replying on WhatsApp to ${who}. They are NOT the owner — never call them the owner.\n\n${styleRules}`
       : styleRules;
-    const { text: reply, model } = await ai.reply(null, text, context);
+    const { text: reply, model } = await ai.reply(null, text, context, { inCharacter: true });
     res.json({ reply, model });
   }));
 
