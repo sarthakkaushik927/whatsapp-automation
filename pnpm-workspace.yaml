@@ -1,2 +1,10 @@
+nodeLinker: hoisted
 allowBuilds:
+  electron: true
+  esbuild: true
+  # Stand-In finds an installed Chrome or downloads one at runtime, so Puppeteer's download is not needed.
   puppeteer: false
+  # Squirrel.Windows is unused (NSIS installer only).
+  electron-winstaller: false
+minimumReleaseAgeExclude:
+  - openai@7.79.0

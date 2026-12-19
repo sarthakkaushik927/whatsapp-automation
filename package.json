@@ -1,21 +1,57 @@
 {
-  "name": "whatsapp-groq-bot",
-  "version": "1.0.0",
-  "description": "WhatsApp AI auto-reply bot using whatsapp-web.js + Groq, with session stored in Postgres and an admin dashboard",
-  "main": "backend/src/server.js",
-  "type": "commonjs",
-  "scripts": {
-    "start": "node backend/src/server.js"
-  },
+  "name": "stand-in",
+  "productName": "Stand-In",
+  "version": "0.1.0",
+  "description": "Stand-In: an AI auto-reply desktop app for your WhatsApp account, with customizable personas. Unofficial, not affiliated with WhatsApp or Meta.",
+  "author": "sarthakkaushik927",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "main": "dist/main/index.cjs",
   "engines": {
-    "node": ">=20"
+    "node": ">=24"
+  },
+  "scripts": {
+    "build:renderer": "vite build",
+    "build:main": "node scripts/build.ts",
+    "build": "pnpm build:renderer && pnpm build:main",
+    "start": "pnpm build && electron .",
+    "server": "pnpm build && node dist/server/index.cjs",
+    "lint": "oxlint src scripts test",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "test:ci": "pnpm lint && pnpm typecheck && pnpm test && pnpm build && node scripts/check-wiring.ts",
+    "test:ui": "pnpm build && playwright test",
+    "dist": "pnpm build && electron-builder --publish never"
   },
   "dependencies": {
-    "dotenv": "^16.4.5",
+    "@puppeteer/browsers": "^3.3.3",
     "express": "^5.3.0",
-    "groq-sdk": "^1.6.0",
+    "openai": "^7.79.0",
     "pg": "^8.23.1",
     "qrcode": "^1.5.4",
-    "whatsapp-web.js": "https://codeload.github.com/pedroslopez/whatsapp-web.js/tar.gz/064a3d5a5a3dce1281a6a12740b5a7051339d154"
-  }
+    "whatsapp-web.js": "^1.34.8"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "oxlint": "^1.98.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  },
+  "packageManager": "pnpm@12.30.1"
 }

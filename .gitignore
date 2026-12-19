@@ -1,6 +1,24 @@
+# Dependencies and build output
 node_modules/
+dist/
+release/
+test-results/
+playwright-report/
+*.tsbuildinfo
+
+# Secrets and local data
 .env
+.env.*
+!.env.example
+data/
 .wwebjs_auth/
 .wwebjs_cache/
-*.zip
 .wwebjs_local/
+*.zip
+
+# Your own personas stay on your machine
+personas/local/*
+!personas/local/README.md
+
+# Local handoff notes
+HANDOFF-PROMPT.md
