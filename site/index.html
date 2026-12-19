@@ -3,22 +3,24 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0d121c">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#15803d">
   <title>WhatsApp Auto-Reply for Personal Accounts | Stand-In</title>
-  <meta name="description" content="Download Stand-In, a free, open-source WhatsApp auto-reply app for personal accounts. Review AI drafts or automate replies to selected chats.">
+  <meta name="description" content="Stand-In is a free, open-source desktop app that drafts or sends WhatsApp replies with an AI persona you design. Windows, macOS and Linux, or Docker.">
   <link rel="canonical" href="https://sarthakkaushik927.github.io/whatsapp-automation/">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="icon" type="image/png" href="icon.png">
   <link rel="stylesheet" href="styles.css">
+  <link rel="alternate" type="text/plain" title="llms.txt" href="llms.txt">
   <script defer src="downloads.js"></script>
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Stand-In">
   <meta property="og:title" content="WhatsApp Auto-Reply for Personal Accounts | Stand-In">
-  <meta property="og:description" content="A free, open-source WhatsApp auto-reply app. Review drafts and automate replies on your personal account.">
+  <meta property="og:description" content="A free, open-source desktop app that drafts or sends WhatsApp replies with an AI persona you design.">
   <meta property="og:url" content="https://sarthakkaushik927.github.io/whatsapp-automation/">
-  <meta property="og:image" content="https://sarthakkaushik927.github.io/whatsapp-automation/icon.png">
-  <meta property="og:image:alt" content="Stand-In app icon">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="https://sarthakkaushik927.github.io/whatsapp-automation/assets/screens/overview.png">
+  <meta property="og:image:alt" content="The Stand-In dashboard">
+  <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -28,58 +30,198 @@
     "applicationCategory": "CommunicationApplication",
     "operatingSystem": "Windows, macOS, Linux",
     "url": "https://sarthakkaushik927.github.io/whatsapp-automation/",
-    "downloadUrl": "https://github.com/sarthakkaushik927/whatsapp-automation/releases",
+    "downloadUrl": "https://github.com/sarthakkaushik927/whatsapp-automation/releases/latest",
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
   }
   </script>
 </head>
 <body>
-  <header class="wrap">
-    <a class="brand" href="./"><img src="icon.png" width="38" height="38" alt=""> Stand-In</a>
-    <nav aria-label="Site navigation">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="favicon.svg" width="34" height="34" alt=""> Stand-In</a>
+    <nav class="nav" aria-label="Main">
+      <a href="#features">Features</a>
+      <a href="docs/">Docs</a>
       <a href="#download">Download</a>
       <a href="https://github.com/sarthakkaushik927/whatsapp-automation">GitHub</a>
     </nav>
-  </header>
-  <main class="wrap">
-    <section class="hero">
-      <h1>WhatsApp auto-reply for personal accounts</h1>
-      <p class="intro">Draft or automate replies on your personal WhatsApp account while you’re away. Set quiet hours, choose eligible chats, and give replies a style you control.</p>
-      <div id="download" class="downloads">
-        <a class="primary" href="https://github.com/sarthakkaushik927/whatsapp-automation/releases" data-platform="Windows" data-installer="StandIn-Setup.exe">Windows releases</a>
-        <a href="https://github.com/sarthakkaushik927/whatsapp-automation/releases" data-platform="macOS" data-installer="StandIn-macOS.dmg">macOS releases</a>
-        <a href="https://github.com/sarthakkaushik927/whatsapp-automation/releases" data-platform="Linux" data-installer="StandIn-Linux.AppImage">Linux releases</a>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap">
+      <div class="hero-copy">
+        <h1 id="hero-title">WhatsApp auto-reply for personal accounts</h1>
+        <p class="lead">Stand-In links to your WhatsApp like a second device, reads new messages, and writes replies with an AI model and a persona you set up. Replies wait for your approval until you switch on automatic sending.</p>
+        <div class="actions">
+          <a class="btn btn-primary" data-primary-download href="https://github.com/sarthakkaushik927/whatsapp-automation/releases/latest">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>
+            <span data-label>Download Stand-In</span>
+          </a>
+          <a class="btn btn-secondary" href="docs/">Read the docs</a>
+        </div>
+        <p class="fact">Free and MIT licensed. Windows, macOS and Linux.</p>
       </div>
-      <p class="pricing"><strong>Free and open source.</strong> Hosted AI providers may charge for API usage. <a href="https://github.com/sarthakkaushik927/whatsapp-automation/releases">View releases</a>.</p>
-    </section>
-    <section class="details" aria-labelledby="setup">
-      <h2 id="setup">How personal WhatsApp auto-replies work</h2>
-      <ol>
-        <li><strong>Choose your AI provider.</strong> Paste your API key, fetch available models, and select which ones to use. You can also use a local OpenAI-compatible provider.</li>
-        <li><strong>Link your personal account.</strong> Scan the QR code from WhatsApp’s Linked Devices screen.</li>
-        <li><strong>Set your reply rules.</strong> Select contacts or groups, set quiet hours, and pick a persona. Review messages in Drafts or turn on automatic sending.</li>
-      </ol>
-    </section>
-    <div class="features">
-      <section><h2>Review automated messages</h2><p>Start in draft mode, edit suggested replies, and decide what to send.</p></section>
-      <section><h2>Customize the reply style</h2><p>Choose the voice, language, example conversations, and fallback replies for your personal assistant.</p></section>
-      <section><h2>Self-host the dashboard</h2><p>Run the same dashboard locally or deploy it with Docker and a persistent data directory.</p>
-        <a href="https://github.com/sarthakkaushik927/whatsapp-automation#run-the-server">Server setup</a>
-      </section>
+      <div class="app-frame">
+        <img src="assets/screens/overview.png" width="1280" height="800" alt="The Stand-In Overview page: reply counts, WhatsApp connection, reply controls and browser status">
+      </div>
     </div>
-    <section class="details" aria-labelledby="questions">
-      <h2 id="questions">Frequently asked questions</h2>
-      <details><summary>Can I use Stand-In with my personal WhatsApp account?</summary>
-        <p>Yes. Link your existing personal account through WhatsApp Web using the QR code shown in Stand-In. Account restrictions can apply because Stand-In is unofficial.</p>
-      </details>
-      <details><summary>How much does Stand-In cost?</summary>
-        <p>Stand-In is free under the MIT license. Your chosen AI provider or server host may charge separately.</p>
-      </details>
-      <details><summary>Can I choose who receives automatic replies?</summary>
-        <p>Yes. Limit replies to selected contacts or groups, configure quiet hours, and make exceptions for individual chats.</p>
-      </details>
-    </section>
-  </main>
-  <footer class="wrap">Stand-In is unofficial and is not affiliated with, endorsed by or connected to WhatsApp or Meta. Automating a personal account through WhatsApp Web may get the account temporarily or permanently banned.</footer>
+  </section>
+
+  <section class="section" id="features" aria-labelledby="agents-title">
+    <div class="wrap split">
+      <div>
+        <h2 id="agents-title">Personas</h2>
+        <p class="lead">A persona is the set of instructions behind every reply: who you are, how you write, a few example exchanges, the language, the length and how much emoji to use.</p>
+        <p>You can edit the fields yourself or describe a change and let your model propose one. Nothing is saved until you preview a reply and accept it. Two personas ship with the app; yours stay on your computer.</p>
+        <p><a href="docs/agents.html">Persona documentation</a></p>
+      </div>
+      <div class="shot"><img src="assets/screens/agents.png" width="1280" height="800" alt="The persona editor next to the Modify with AI panel" loading="lazy"></div>
+    </div>
+  </section>
+
+  <section class="section alt" aria-labelledby="rules-title">
+    <div class="wrap split flip">
+      <div>
+        <h2 id="rules-title">Reply rules</h2>
+        <p class="lead">Private chats can be open to everyone, limited to an allowlist, or open except for a blocklist. Groups are off until you choose them, and then reply only when you are mentioned, unless you say otherwise.</p>
+        <p>Single chats can get their own persona, their own instructions, or be excluded. Quiet hours and a random delay with a typing indicator are optional.</p>
+        <p><a href="docs/reply-rules.html">Reply rule documentation</a></p>
+      </div>
+      <div class="shot"><img src="assets/screens/rules.png" width="1280" height="800" alt="The Reply rules page with contact lists, group settings and delivery mode" loading="lazy"></div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="control-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="control-title">Drafts and activity</h2>
+        <p>A new install keeps every reply as a draft. You can edit it, send it or discard it. The activity log records each reply, each skipped message with its reason, and each error.</p>
+      </div>
+      <div class="duo">
+        <div class="shot"><img src="assets/screens/drafts.png" width="1280" height="800" alt="The Drafts page" loading="lazy"></div>
+        <div class="shot"><img src="assets/screens/activity.png" width="1280" height="800" alt="The Activity page" loading="lazy"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section alt" aria-labelledby="providers-title">
+    <div class="wrap split">
+      <div>
+        <h2 id="providers-title">AI providers</h2>
+        <p class="lead">Groq, OpenAI, OpenRouter, or any endpoint that speaks the OpenAI chat API, including Ollama and LM Studio on your own machine.</p>
+        <p>Stand-In fetches the models your key can use and rotates between the ones you tick. A model that returns a rate limit is skipped for a minute. On desktop, keys are encrypted by the operating system.</p>
+        <p><a href="docs/ai-providers.html">Provider documentation</a></p>
+      </div>
+      <div class="shot"><img src="assets/screens/providers.png" width="1280" height="800" alt="The AI providers page with a saved key and fetched models" loading="lazy"></div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="honest-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="honest-title">AI disclosure and account risk</h2>
+        <p>If a contact sincerely asks whether they are talking to an AI, Stand-In answers yes with a fixed reply, before any model is called. No persona or setting changes that.</p>
+      </div>
+      <div class="honesty">
+        <div class="chat" aria-label="Example conversation">
+          <div class="bubble them">wait, is this a bot replying?</div>
+          <div class="bubble bot">Yes, I'm an automated AI assistant for this WhatsApp account.</div>
+        </div>
+        <div class="notice" role="note">
+          <p><strong>Stand-In is unofficial.</strong> It is not affiliated with, endorsed by or connected to WhatsApp or Meta. It works through WhatsApp Web, and automating a personal account breaks WhatsApp's Terms of Service. Your number can be banned, temporarily or for good.</p>
+          <p>Keep drafts on at first, reply to a short list of people, and avoid using a number you cannot afford to lose. <a href="docs/safety.html">Safety and privacy</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section alt" aria-labelledby="more-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="more-title">Desktop app or server</h2>
+        <p>Stand-In only replies while it runs. On a laptop, that means the app must be open or in the tray. For replies at any hour, run the same dashboard on a server.</p>
+      </div>
+      <div class="grid three">
+        <a class="card" href="docs/">
+          <h3>Desktop app</h3>
+          <p>Scan a QR code to link your phone. Stand-In uses your Chrome, Edge or Chromium, or downloads Chrome. Settings, keys and the login stay on your computer.</p>
+        </a>
+        <a class="card" href="docs/server.html">
+          <h3>Docker server</h3>
+          <p>One image with Chromium included, an admin key for the dashboard, and a data volume. No database needed; Postgres is optional.</p>
+        </a>
+        <a class="card" href="docs/updates.html">
+          <h3>Updates</h3>
+          <p>The app checks GitHub releases, verifies each download's checksum, and keeps the previous version until the new one has started.</p>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section download" id="download" aria-labelledby="download-title">
+    <div class="wrap">
+      <h2 id="download-title">Download</h2>
+      <p class="lead">Each build is made by GitHub Actions from the public source. The installers are not code-signed; the <a href="docs/#install">install guide</a> shows how to open them.</p>
+      <div class="platforms">
+        <a class="platform" data-platform="windows" data-installer="StandIn-Setup.exe" href="https://github.com/sarthakkaushik927/whatsapp-automation/releases/latest/download/StandIn-Setup.exe">
+          <strong>Windows</strong><span>Windows 10 and 11, x64</span><span><code>StandIn-Setup.exe</code></span>
+        </a>
+        <a class="platform" data-platform="macos" data-installer="StandIn-macOS.dmg" href="https://github.com/sarthakkaushik927/whatsapp-automation/releases/latest/download/StandIn-macOS.dmg">
+          <strong>macOS</strong><span>Apple silicon and Intel</span><span><code>StandIn-macOS.dmg</code></span>
+        </a>
+        <a class="platform" data-platform="linux" data-installer="StandIn-Linux.AppImage" href="https://github.com/sarthakkaushik927/whatsapp-automation/releases/latest/download/StandIn-Linux.AppImage">
+          <strong>Linux</strong><span>x64 AppImage</span><span><code>StandIn-Linux.AppImage</code></span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="faq-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="faq-title">Questions</h2>
+      </div>
+      <div class="faq">
+        <details><summary>Does it cost anything?</summary><p>The app is free. Your AI provider may charge for usage; Groq has a free tier, and Ollama and LM Studio run locally at no cost.</p></details>
+        <details><summary>Can my WhatsApp account get banned?</summary><p>Yes. WhatsApp does not allow automated personal accounts. Drafts, a small allowlist and reply delays lower the risk but do not remove it.</p></details>
+        <details><summary>Does it reply while my laptop sleeps?</summary><p>No. It has to be running. Use the Docker image on an always-on machine for that.</p></details>
+        <details><summary>Do I need a database?</summary><p>No. Everything is stored on your device. Postgres is an option for server installs only.</p></details>
+        <details><summary>Where do my messages go?</summary><p>Only to the AI provider you set up, along with recent messages from the same chat. Stand-In has no server of its own and collects no telemetry.</p></details>
+      </div>
+      <p><a href="docs/faq.html">More questions and troubleshooting</a></p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div>
+      <a class="brand" href="./"><img src="favicon.svg" width="30" height="30" alt=""> Stand-In</a>
+      <p>Desktop app for drafting and sending WhatsApp replies with an AI model.</p>
+    </div>
+    <div>
+      <h3>Docs</h3>
+      <ul>
+        <li><a href="docs/">Getting started</a></li>
+        <li><a href="docs/agents.html">Agents</a></li>
+        <li><a href="docs/reply-rules.html">Reply rules</a></li>
+        <li><a href="docs/ai-providers.html">AI providers</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Project</h3>
+      <ul>
+        <li><a href="https://github.com/sarthakkaushik927/whatsapp-automation">Source code</a></li>
+        <li><a href="https://github.com/sarthakkaushik927/whatsapp-automation/releases/latest">Releases</a></li>
+        <li><a href="https://github.com/sarthakkaushik927/whatsapp-automation/issues">Report an issue</a></li>
+        <li><a href="docs/safety.html">Safety and privacy</a></li>
+      </ul>
+    </div>
+    <p class="legal">Stand-In is unofficial and is not affiliated with, endorsed by or connected to WhatsApp or Meta. WhatsApp is a trademark of its owner. MIT licensed.</p>
+  </div>
+</footer>
 </body>
 </html>

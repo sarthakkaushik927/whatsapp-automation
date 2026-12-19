@@ -16,3 +16,7 @@ for (const release of ['StandIn-Setup.exe', 'StandIn-macOS.dmg', 'StandIn-Linux.
 }
 const assets = [...html.matchAll(/(?:src|href)="([^":#]+\.(?:css|png|js))"/g)].map(match => match[1] ?? '');
 await Promise.all(['.nojekyll', ...assets].map(asset => access(join('site', asset))));
+await access(join('site', 'llms.txt'));
+const llms = await readFile('site/llms.txt', 'utf8');
+assert(llms.startsWith('# Stand-In') && llms.includes(base + 'docs/'), 'llms.txt should name the product and link the docs.');
+for (const page of ['index.html', 'agents.html', 'reply-rules.html', 'ai-providers.html', 'server.html', 'updates.html', 'safety.html', 'faq.html']) await access(join('site', 'docs', page));

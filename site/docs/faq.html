@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#15803d">
+  <title>FAQ and troubleshooting | Stand-In docs</title>
+  <meta name="description" content="Answers to common Stand-In questions and fixes for QR, browser, model and reply problems.">
+  <link rel="canonical" href="https://sarthakkaushik927.github.io/whatsapp-automation/docs/faq.html">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="icon" type="image/png" href="../icon.png">
+  <link rel="stylesheet" href="../styles.css">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Stand-In">
+  <meta property="og:title" content="FAQ and troubleshooting | Stand-In docs">
+  <meta property="og:description" content="Answers to common Stand-In questions and fixes for QR, browser, model and reply problems.">
+  <meta property="og:url" content="https://sarthakkaushik927.github.io/whatsapp-automation/docs/faq.html">
+  <meta property="og:image" content="https://sarthakkaushik927.github.io/whatsapp-automation/assets/screens/overview.png">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../"><img src="../favicon.svg" width="34" height="34" alt=""> Stand-In</a>
+    <nav class="nav" aria-label="Main">
+      <a href="../#features">Features</a>
+      <a href="./" aria-current="page">Docs</a>
+      <a href="../#download">Download</a>
+      <a href="https://github.com/sarthakkaushik927/whatsapp-automation">GitHub</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap docs">
+  <nav class="docs-nav" aria-label="Documentation"><h2>Start</h2><ul><li><a href="index.html">Getting started</a></li></ul><h2>Using Stand-In</h2><ul><li><a href="agents.html">Agents</a></li><li><a href="reply-rules.html">Reply rules</a></li><li><a href="ai-providers.html">AI providers</a></li></ul><h2>Hosting and updates</h2><ul><li><a href="server.html">Server and Docker</a></li><li><a href="updates.html">Updates</a></li></ul><h2>Reference</h2><ul><li><a href="safety.html">Safety and privacy</a></li><li><a href="faq.html" aria-current="page">FAQ and troubleshooting</a></li></ul></nav>
+  <main id="main" class="doc">
+    <h1>FAQ and troubleshooting</h1>
+
+<p class="intro">Common questions, and what to check when replies, the QR code or a provider does not work.</p>
+<h2 id="faq">Questions</h2>
+<h3>Is it free?</h3>
+<p>Yes, Stand-In is free and MIT licensed. Your AI provider may charge you; Groq has a free tier, and Ollama or LM Studio cost nothing.</p>
+<h3>Does it reply when my computer is asleep or the app is closed?</h3>
+<p>No. It must be running. Turn on <b>Keep running in the tray when closed</b> to keep it running after closing the window, or <a href="server.html">host it on a server</a>.</p>
+<h3>Do I need Postgres or any database?</h3>
+<p>No. Everything is stored on your device by default. Postgres is an optional extra for server hosting.</p>
+<h3>Can I use it without Chrome installed?</h3>
+<p>Yes. Choose <b>Download Chrome</b> on the Overview page and Stand-In downloads its own copy into the data folder.</p>
+<h3>Can it read images, voice notes or stickers?</h3>
+<p>No. It replies to text messages only and ignores everything else, including status updates.</p>
+<h3>Can I use more than one WhatsApp number?</h3>
+<p>One account at a time. Use <b>Unlink account</b> to switch numbers.</p>
+
+<h2 id="troubleshooting">Troubleshooting</h2>
+<h3>No QR code appears</h3>
+<p>Check the <b>Browser</b> card on Overview. If no browser was found, choose <b>Detect browser</b> or <b>Download Chrome</b>. Starting WhatsApp Web can take up to a minute on slow machines; then choose <b>Connect again</b>.</p>
+<h3>The bot does not reply</h3>
+<ol>
+<li>Is <b>Enable replies</b> ticked on Overview?</li>
+<li>Open <b>Activity</b>: every skipped message shows its reason, such as "not in allowed numbers" or "quiet hours".</li>
+<li>Check <b>Drafts</b>: replies wait there unless delivery is automatic.</li>
+<li>Check that the AI provider has a saved key and at least one model.</li>
+</ol>
+<h3>"Add an API key" or rate-limit errors</h3>
+<p>Save a key under <b>AI providers</b> and fetch models again. Rate-limited models rest automatically; select more models, or a paid plan, if all of them are busy.</p>
+<h3>Linked device keeps disconnecting</h3>
+<p>Keep your phone online and WhatsApp updated. Stand-In reconnects on its own after a short wait. If it keeps failing, unlink and scan again.</p>
+<h3>Reporting a bug</h3>
+<p>Open an issue at <a href="https://github.com/sarthakkaushik927/whatsapp-automation/issues">GitHub issues</a> with your system, the app version from the sidebar, and the steps. Remove phone numbers, names and keys from anything you paste.</p>
+
+    <nav class="pager" aria-label="Next and previous"><a href="safety.html">← Safety and privacy</a><span></span></nav>
+  </main>
+</div>
+<footer class="site-footer">
+  <div class="wrap">
+    <p class="legal">Stand-In is unofficial and is not affiliated with, endorsed by or connected to WhatsApp or Meta. WhatsApp is a trademark of its owner. MIT licensed. <a href="https://github.com/sarthakkaushik927/whatsapp-automation">Source on GitHub</a>.</p>
+  </div>
+</footer>
+</body>
+</html>

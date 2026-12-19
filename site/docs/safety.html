@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#15803d">
+  <title>Safety and privacy | Stand-In docs</title>
+  <meta name="description" content="Ban risk, what Stand-In stores and where, what is sent to AI providers, and the fixed AI-honesty rule.">
+  <link rel="canonical" href="https://sarthakkaushik927.github.io/whatsapp-automation/docs/safety.html">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="icon" type="image/png" href="../icon.png">
+  <link rel="stylesheet" href="../styles.css">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Stand-In">
+  <meta property="og:title" content="Safety and privacy | Stand-In docs">
+  <meta property="og:description" content="Ban risk, what Stand-In stores and where, what is sent to AI providers, and the fixed AI-honesty rule.">
+  <meta property="og:url" content="https://sarthakkaushik927.github.io/whatsapp-automation/docs/safety.html">
+  <meta property="og:image" content="https://sarthakkaushik927.github.io/whatsapp-automation/assets/screens/overview.png">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../"><img src="../favicon.svg" width="34" height="34" alt=""> Stand-In</a>
+    <nav class="nav" aria-label="Main">
+      <a href="../#features">Features</a>
+      <a href="./" aria-current="page">Docs</a>
+      <a href="../#download">Download</a>
+      <a href="https://github.com/sarthakkaushik927/whatsapp-automation">GitHub</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap docs">
+  <nav class="docs-nav" aria-label="Documentation"><h2>Start</h2><ul><li><a href="index.html">Getting started</a></li></ul><h2>Using Stand-In</h2><ul><li><a href="agents.html">Agents</a></li><li><a href="reply-rules.html">Reply rules</a></li><li><a href="ai-providers.html">AI providers</a></li></ul><h2>Hosting and updates</h2><ul><li><a href="server.html">Server and Docker</a></li><li><a href="updates.html">Updates</a></li></ul><h2>Reference</h2><ul><li><a href="safety.html" aria-current="page">Safety and privacy</a></li><li><a href="faq.html">FAQ and troubleshooting</a></li></ul></nav>
+  <main id="main" class="doc">
+    <h1>Safety and privacy</h1>
+
+<p class="intro">Stand-In acts on your personal WhatsApp account, so read this before you turn on automatic replies.</p>
+<div class="notice" role="note"><p><strong>Unofficial software.</strong> Stand-In is not affiliated with, endorsed by or connected to WhatsApp or Meta. It automates your personal account through WhatsApp Web, which breaks WhatsApp's Terms of Service and can get your number temporarily or permanently banned. Use it at your own risk.</p></div>
+<h2 id="risk">Lowering the ban risk</h2>
+<ul>
+<li>Start in <b>Drafts</b> mode and approve replies by hand for a while.</li>
+<li>Reply to a short allowlist instead of everyone, and keep groups off.</li>
+<li>Add a reply delay with typing, and use quiet hours.</li>
+<li>Do not use Stand-In for bulk messages, marketing or messaging strangers.</li>
+<li>Prefer a number you can afford to lose.</li>
+</ul>
+<h2 id="data">What is stored, and where</h2>
+<table>
+<thead><tr><th>Data</th><th>Desktop</th><th>Server</th></tr></thead>
+<tbody>
+<tr><td>Settings, agents, drafts</td><td>App data folder on your computer</td><td><code>DATA_DIR</code>, or Postgres if you set <code>DATABASE_URL</code></td></tr>
+<tr><td>API keys</td><td>Encrypted by the operating system</td><td>Environment variables or the private data folder</td></tr>
+<tr><td>WhatsApp login</td><td>App data folder</td><td><code>DATA_DIR</code>, or Postgres if you set <code>DATABASE_URL</code></td></tr>
+<tr><td>Chat memory</td><td>RAM only, cleared on restart or with <b>Clear AI memory</b></td><td>RAM only</td></tr>
+</tbody>
+</table>
+<p>Stand-In has no account, no telemetry and no server of its own. The text of a message you reply to, plus recent messages from the same chat, is sent to the AI provider you configured. Use a local model in Ollama or LM Studio to keep everything on your machine.</p>
+<h2 id="honesty">Always honest about being an AI</h2>
+<p>When someone sincerely asks whether they are talking to an AI or a bot, Stand-In says yes, with a fixed answer sent before any model is called. This cannot be disabled by any agent, instruction or setting.</p>
+<h2 id="report">Reporting a security problem</h2>
+<p>Please report vulnerabilities privately through <a href="https://github.com/sarthakkaushik927/whatsapp-automation/security/advisories/new">GitHub security advisories</a>, not in a public issue.</p>
+
+    <nav class="pager" aria-label="Next and previous"><a href="updates.html">← Updates</a><a href="faq.html">FAQ and troubleshooting →</a></nav>
+  </main>
+</div>
+<footer class="site-footer">
+  <div class="wrap">
+    <p class="legal">Stand-In is unofficial and is not affiliated with, endorsed by or connected to WhatsApp or Meta. WhatsApp is a trademark of its owner. MIT licensed. <a href="https://github.com/sarthakkaushik927/whatsapp-automation">Source on GitHub</a>.</p>
+  </div>
+</footer>
+</body>
+</html>

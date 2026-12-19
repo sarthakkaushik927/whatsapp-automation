@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#15803d">
+  <title>Updates | Stand-In docs</title>
+  <meta name="description" content="How Stand-In checks GitHub releases, verifies downloads and rolls back a failed update.">
+  <link rel="canonical" href="https://sarthakkaushik927.github.io/whatsapp-automation/docs/updates.html">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="icon" type="image/png" href="../icon.png">
+  <link rel="stylesheet" href="../styles.css">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Stand-In">
+  <meta property="og:title" content="Updates | Stand-In docs">
+  <meta property="og:description" content="How Stand-In checks GitHub releases, verifies downloads and rolls back a failed update.">
+  <meta property="og:url" content="https://sarthakkaushik927.github.io/whatsapp-automation/docs/updates.html">
+  <meta property="og:image" content="https://sarthakkaushik927.github.io/whatsapp-automation/assets/screens/overview.png">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../"><img src="../favicon.svg" width="34" height="34" alt=""> Stand-In</a>
+    <nav class="nav" aria-label="Main">
+      <a href="../#features">Features</a>
+      <a href="./" aria-current="page">Docs</a>
+      <a href="../#download">Download</a>
+      <a href="https://github.com/sarthakkaushik927/whatsapp-automation">GitHub</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap docs">
+  <nav class="docs-nav" aria-label="Documentation"><h2>Start</h2><ul><li><a href="index.html">Getting started</a></li></ul><h2>Using Stand-In</h2><ul><li><a href="agents.html">Agents</a></li><li><a href="reply-rules.html">Reply rules</a></li><li><a href="ai-providers.html">AI providers</a></li></ul><h2>Hosting and updates</h2><ul><li><a href="server.html">Server and Docker</a></li><li><a href="updates.html" aria-current="page">Updates</a></li></ul><h2>Reference</h2><ul><li><a href="safety.html">Safety and privacy</a></li><li><a href="faq.html">FAQ and troubleshooting</a></li></ul></nav>
+  <main id="main" class="doc">
+    <h1>Updates</h1>
+
+<p class="intro">The desktop app updates itself from this project's GitHub releases, and keeps the previous version until the new one has started.</p>
+<div class="shot"><img src="../assets/screens/settings.png" width="1280" height="800" alt="The Settings page with update and desktop options" loading="lazy"></div>
+<h2 id="how">How it works</h2>
+<ol class="steps">
+<li>Stand-In checks the latest release at start-up and every six hours while <b>Automatically prepare updates</b> is on. You can also choose <b>Check for updates</b> in Settings.</li>
+<li>It downloads the package for your system only if the release lists its size and SHA-256 checksum, and verifies both.</li>
+<li>The update is installed when you quit, or straight away if you choose <b>Download and install update</b>.</li>
+<li>A helper waits for the old app to exit, moves it aside, starts the new version and waits for the dashboard to report ready. If the new version fails to start, the old one is restored.</li>
+</ol>
+<p>Your settings, agents, keys and WhatsApp login live in the data folder, outside the install location, so they survive every update.</p>
+<h2 id="platforms">Per system</h2>
+<ul>
+<li><b>Windows</b>: works for the installed version from <code>StandIn-Setup.exe</code>.</li>
+<li><b>macOS</b>: copy Stand-In into a writable Applications folder first.</li>
+<li><b>Linux</b>: the AppImage must be in a folder you can write to.</li>
+<li><b>Docker</b>: rebuild the image and recreate the container with the same volume.</li>
+</ul>
+
+    <nav class="pager" aria-label="Next and previous"><a href="server.html">← Server and Docker</a><a href="safety.html">Safety and privacy →</a></nav>
+  </main>
+</div>
+<footer class="site-footer">
+  <div class="wrap">
+    <p class="legal">Stand-In is unofficial and is not affiliated with, endorsed by or connected to WhatsApp or Meta. WhatsApp is a trademark of its owner. MIT licensed. <a href="https://github.com/sarthakkaushik927/whatsapp-automation">Source on GitHub</a>.</p>
+  </div>
+</footer>
+</body>
+</html>

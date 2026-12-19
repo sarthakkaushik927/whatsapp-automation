@@ -1,0 +1,34 @@
+# Stand-In
+
+> Stand-In is a free, open-source (MIT) desktop app for Windows, macOS and Linux that links to a personal WhatsApp account through WhatsApp Web and drafts or sends replies with an AI model and a configurable persona. It also runs headless as a Docker image. It is unofficial and not affiliated with WhatsApp or Meta; automating a personal account breaks WhatsApp's Terms of Service and can get the number banned.
+
+Key facts:
+
+- AI providers: Groq (default), OpenAI, OpenRouter, Ollama, LM Studio, or any OpenAI-compatible endpoint. The user brings their own key.
+- New installs keep every reply as a draft for approval; automatic sending is opt-in.
+- If a contact sincerely asks whether they are talking to an AI, Stand-In always answers yes with a fixed reply. This cannot be disabled.
+- Storage is local by default (desktop app data folder, or DATA_DIR on a server). Postgres is optional and only used when DATABASE_URL is set.
+- Desktop API keys are encrypted by the operating system. There is no telemetry and no Stand-In server.
+
+## Docs
+
+- [Getting started](https://sarthakkaushik927.github.io/whatsapp-automation/docs/): install, accept the notice, connect a provider, scan the QR code, turn on replies
+- [Agents and personas](https://sarthakkaushik927.github.io/whatsapp-automation/docs/agents.html): persona fields, Modify with AI, private personas, the honesty rule
+- [Reply rules](https://sarthakkaushik927.github.io/whatsapp-automation/docs/reply-rules.html): allowlist and blocklist, groups, per-chat rules, drafts, quiet hours, delays
+- [AI providers](https://sarthakkaushik927.github.io/whatsapp-automation/docs/ai-providers.html): base URLs, key storage, model rotation and cooldowns, tuning
+- [Server and Docker](https://sarthakkaushik927.github.io/whatsapp-automation/docs/server.html): Docker and Node setup, environment variables, optional Postgres, reverse proxy
+- [Updates](https://sarthakkaushik927.github.io/whatsapp-automation/docs/updates.html): verified in-app updates with rollback
+- [Safety and privacy](https://sarthakkaushik927.github.io/whatsapp-automation/docs/safety.html): ban risk, what is stored where, what is sent to providers
+- [FAQ and troubleshooting](https://sarthakkaushik927.github.io/whatsapp-automation/docs/faq.html)
+
+## Downloads
+
+- [Windows x64 installer](https://github.com/sarthakkaushik927/whatsapp-automation/releases/latest/download/StandIn-Setup.exe)
+- [macOS universal DMG](https://github.com/sarthakkaushik927/whatsapp-automation/releases/latest/download/StandIn-macOS.dmg)
+- [Linux x64 AppImage](https://github.com/sarthakkaushik927/whatsapp-automation/releases/latest/download/StandIn-Linux.AppImage)
+
+## Optional
+
+- [Source code](https://github.com/sarthakkaushik927/whatsapp-automation)
+- [Architecture](https://github.com/sarthakkaushik927/whatsapp-automation/blob/main/docs/ARCHITECTURE.md)
+- [Security policy](https://github.com/sarthakkaushik927/whatsapp-automation/blob/main/SECURITY.md)

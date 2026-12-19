@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#15803d">
+  <title>Agents and personas | Stand-In docs</title>
+  <meta name="description" content="Design the persona that writes your WhatsApp replies: instructions, style rules, examples, language and fallback lines.">
+  <link rel="canonical" href="https://sarthakkaushik927.github.io/whatsapp-automation/docs/agents.html">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="icon" type="image/png" href="../icon.png">
+  <link rel="stylesheet" href="../styles.css">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Stand-In">
+  <meta property="og:title" content="Agents and personas | Stand-In docs">
+  <meta property="og:description" content="Design the persona that writes your WhatsApp replies: instructions, style rules, examples, language and fallback lines.">
+  <meta property="og:url" content="https://sarthakkaushik927.github.io/whatsapp-automation/docs/agents.html">
+  <meta property="og:image" content="https://sarthakkaushik927.github.io/whatsapp-automation/assets/screens/overview.png">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../"><img src="../favicon.svg" width="34" height="34" alt=""> Stand-In</a>
+    <nav class="nav" aria-label="Main">
+      <a href="../#features">Features</a>
+      <a href="./" aria-current="page">Docs</a>
+      <a href="../#download">Download</a>
+      <a href="https://github.com/sarthakkaushik927/whatsapp-automation">GitHub</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap docs">
+  <nav class="docs-nav" aria-label="Documentation"><h2>Start</h2><ul><li><a href="index.html">Getting started</a></li></ul><h2>Using Stand-In</h2><ul><li><a href="agents.html" aria-current="page">Agents</a></li><li><a href="reply-rules.html">Reply rules</a></li><li><a href="ai-providers.html">AI providers</a></li></ul><h2>Hosting and updates</h2><ul><li><a href="server.html">Server and Docker</a></li><li><a href="updates.html">Updates</a></li></ul><h2>Reference</h2><ul><li><a href="safety.html">Safety and privacy</a></li><li><a href="faq.html">FAQ and troubleshooting</a></li></ul></nav>
+  <main id="main" class="doc">
+    <h1>Agents and personas</h1>
+
+<p class="intro">An agent decides how replies sound: who they speak for, what they know about you, and the style they write in. You can edit it by hand or ask your AI model to edit it for you.</p>
+<div class="shot"><img src="../assets/screens/agents.png" width="1280" height="800" alt="The agent editor with the Modify with AI panel proposing a change" loading="lazy"></div>
+<h2 id="fields">Agent fields</h2>
+<table>
+<thead><tr><th>Field</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td>Agent name, description</td><td>How the agent appears in the list and in per-chat rules.</td></tr>
+<tr><td>Owner name</td><td>The person replies are written for. Empty means "the account owner".</td></tr>
+<tr><td>Voice</td><td><b>Speak as the owner</b> writes in first person as you. <b>Speak as the assistant</b> writes as your assistant replying on your behalf.</td></tr>
+<tr><td>Agent instructions</td><td>Free-form instructions applied to every reply.</td></tr>
+<tr><td>About the owner</td><td>Background the agent may use: your work, interests, how you know people. Never put passwords or private data here.</td></tr>
+<tr><td>Style rules</td><td>One rule per line, for example "Keep it to one line" or "No formal greetings".</td></tr>
+<tr><td>Examples</td><td>Pairs of "they say / you reply". They show tone; the agent is told never to copy them word for word.</td></tr>
+<tr><td>Language</td><td><code>match</code> replies in the sender's language. Or name one, such as English or Hindi.</td></tr>
+<tr><td>Reply length, emoji use</td><td>Short, medium or long; no, rare or normal emoji.</td></tr>
+<tr><td>Fallback replies</td><td>Used when every model fails or refuses. Never used to answer "are you a bot?".</td></tr>
+</tbody>
+</table>
+
+<h2 id="modify">Modify with AI</h2>
+<p>Describe a change in the side panel, for example "make replies warmer but shorter". Your active provider proposes a patch and explains it. Choose <b>Apply to draft</b> to put it in the form, then use <b>Preview reply</b> before you choose <b>Save agent</b>. Nothing changes until you save.</p>
+
+<h2 id="builtin">Built-in and private agents</h2>
+<p>Built-in agents are read-only. Choose <b>New agent</b> to make your own. Your own agents are saved as JSON files in the app's data folder:</p>
+<table>
+<thead><tr><th>System</th><th>Folder</th></tr></thead>
+<tbody>
+<tr><td>Windows</td><td><code>%APPDATA%\Stand-In\personas</code></td></tr>
+<tr><td>macOS</td><td><code>~/Library/Application Support/Stand-In/personas</code></td></tr>
+<tr><td>Linux</td><td><code>~/.config/Stand-In/personas</code></td></tr>
+<tr><td>Server</td><td><code>DATA_DIR/personas</code></td></tr>
+</tbody>
+</table>
+<p>When you run from source, files in <code>personas/local/</code> are loaded too. That folder is ignored by Git, so a personal persona never ends up in the repository.</p>
+
+<h2 id="per-chat">A different agent per chat</h2>
+<p>A per-chat rule can assign any agent to one contact or group. See <a href="reply-rules.html#per-chat">per-chat rules</a>.</p>
+
+<h2 id="honesty">The honesty rule</h2>
+<p>If someone sincerely asks whether they are talking to an AI or a bot, Stand-In answers "Yes, I'm an automated AI assistant for this WhatsApp account." The check runs before any model is called. It is not an agent setting, and no instruction, example or retry can override it.</p>
+
+    <nav class="pager" aria-label="Next and previous"><a href="index.html">← Getting started</a><a href="reply-rules.html">Reply rules →</a></nav>
+  </main>
+</div>
+<footer class="site-footer">
+  <div class="wrap">
+    <p class="legal">Stand-In is unofficial and is not affiliated with, endorsed by or connected to WhatsApp or Meta. WhatsApp is a trademark of its owner. MIT licensed. <a href="https://github.com/sarthakkaushik927/whatsapp-automation">Source on GitHub</a>.</p>
+  </div>
+</footer>
+</body>
+</html>

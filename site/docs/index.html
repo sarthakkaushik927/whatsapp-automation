@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#15803d">
+  <title>Getting started with Stand-In | Stand-In docs</title>
+  <meta name="description" content="Install Stand-In on Windows, macOS or Linux, connect an AI provider, link WhatsApp with a QR code and turn on replies.">
+  <link rel="canonical" href="https://sarthakkaushik927.github.io/whatsapp-automation/docs/">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="icon" type="image/png" href="../icon.png">
+  <link rel="stylesheet" href="../styles.css">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Stand-In">
+  <meta property="og:title" content="Getting started with Stand-In | Stand-In docs">
+  <meta property="og:description" content="Install Stand-In on Windows, macOS or Linux, connect an AI provider, link WhatsApp with a QR code and turn on replies.">
+  <meta property="og:url" content="https://sarthakkaushik927.github.io/whatsapp-automation/docs/">
+  <meta property="og:image" content="https://sarthakkaushik927.github.io/whatsapp-automation/assets/screens/overview.png">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../"><img src="../favicon.svg" width="34" height="34" alt=""> Stand-In</a>
+    <nav class="nav" aria-label="Main">
+      <a href="../#features">Features</a>
+      <a href="./" aria-current="page">Docs</a>
+      <a href="../#download">Download</a>
+      <a href="https://github.com/sarthakkaushik927/whatsapp-automation">GitHub</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap docs">
+  <nav class="docs-nav" aria-label="Documentation"><h2>Start</h2><ul><li><a href="index.html" aria-current="page">Getting started</a></li></ul><h2>Using Stand-In</h2><ul><li><a href="agents.html">Agents</a></li><li><a href="reply-rules.html">Reply rules</a></li><li><a href="ai-providers.html">AI providers</a></li></ul><h2>Hosting and updates</h2><ul><li><a href="server.html">Server and Docker</a></li><li><a href="updates.html">Updates</a></li></ul><h2>Reference</h2><ul><li><a href="safety.html">Safety and privacy</a></li><li><a href="faq.html">FAQ and troubleshooting</a></li></ul></nav>
+  <main id="main" class="doc">
+    <h1>Getting started with Stand-In</h1>
+
+<p class="intro">Install the app, connect an AI provider, link your WhatsApp with a QR code, then decide who gets replies.</p>
+<div class="notice" role="note"><p><strong>Unofficial software.</strong> Stand-In is not affiliated with, endorsed by or connected to WhatsApp or Meta. It automates your personal account through WhatsApp Web, which breaks WhatsApp's Terms of Service and can get your number temporarily or permanently banned. Use it at your own risk.</p></div>
+<h2 id="install">1. Install</h2>
+<table>
+<thead><tr><th>System</th><th>Download</th><th>First launch</th></tr></thead>
+<tbody>
+<tr><td>Windows 10 or 11 (x64)</td><td><a href="https://github.com/sarthakkaushik927/whatsapp-automation/releases/latest/download/StandIn-Setup.exe">StandIn-Setup.exe</a></td><td>The installer is unsigned. If SmartScreen appears, choose <b>More info</b>, then <b>Run anyway</b>.</td></tr>
+<tr><td>macOS (Apple silicon and Intel)</td><td><a href="https://github.com/sarthakkaushik927/whatsapp-automation/releases/latest/download/StandIn-macOS.dmg">StandIn-macOS.dmg</a></td><td>Drag Stand-In to Applications. The first time, right-click the app and choose <b>Open</b>. If macOS still refuses, run <code>xattr -dr com.apple.quarantine "/Applications/Stand-In.app"</code>.</td></tr>
+<tr><td>Linux (x64)</td><td><a href="https://github.com/sarthakkaushik927/whatsapp-automation/releases/latest/download/StandIn-Linux.AppImage">StandIn-Linux.AppImage</a></td><td>Make it executable with <code>chmod +x StandIn-Linux.AppImage</code>, then run it. Some distributions need <code>libfuse2</code>.</td></tr>
+</tbody>
+</table>
+<p>Every release is built by GitHub Actions from the public source. Older builds are removed, so the links above always give you the newest version.</p>
+
+<h2 id="notice">2. Accept the notice</h2>
+<p>On first launch the <b>Overview</b> page asks you to accept the unofficial-software notice. Replies stay disabled until you do.</p>
+<div class="shot"><img src="../assets/screens/overview.png" width="1280" height="800" alt="The Overview page with reply counts, the WhatsApp connection, reply controls and the browser card" loading="lazy"></div>
+
+<h2 id="provider">3. Connect an AI provider</h2>
+<ol class="steps">
+<li>Open <b>AI providers</b>. Groq is selected by default. Create a free key at <a href="https://console.groq.com/keys">console.groq.com/keys</a>.</li>
+<li>Paste the key and choose <b>Save key and fetch models</b>.</li>
+<li>Tick the models you want and choose <b>Save model selection</b>. Leave all unticked to rotate through every chat model.</li>
+<li>Use <b>Test reply</b> to try a message. Nothing is sent on WhatsApp.</li>
+</ol>
+<p>Prefer OpenAI, OpenRouter or a local model? See <a href="ai-providers.html">AI providers</a>.</p>
+
+<h2 id="link">4. Link WhatsApp</h2>
+<p>Stand-In needs Chrome, Edge or Chromium. It looks for one you already have; if none is found, choose <b>Download Chrome</b> on the Overview page (about 150 MB, stored in the app's data folder).</p>
+<ol class="steps">
+<li>Wait for a QR code to appear on the Overview page.</li>
+<li>On your phone, open WhatsApp, then <b>Settings → Linked devices → Link a device</b>.</li>
+<li>Scan the code. The status changes to <b>Ready</b> and shows your number.</li>
+</ol>
+<p>The login is saved on your computer, so you do not need to scan again after a restart. <b>Unlink account</b> logs out and clears pending drafts.</p>
+
+<h2 id="agent">5. Pick or create an agent</h2>
+<p>An agent is the persona that writes your replies. Start with <b>Helpful assistant</b> or <b>Casual</b>, or create your own on the <a href="agents.html">Agents</a> page.</p>
+
+<h2 id="rules">6. Choose who gets replies</h2>
+<p>Open <a href="reply-rules.html">Reply rules</a>. By default Stand-In replies to every private chat, ignores groups, and puts every reply in <b>Drafts</b> for you to approve.</p>
+
+<h2 id="enable">7. Turn on replies</h2>
+<p>Back on <b>Overview</b>, tick <b>Enable replies</b>. Incoming messages now produce drafts, or replies if you switched delivery to automatic. Watch the <b>Activity</b> page to see what happens and why.</p>
+<div class="tip">Keep the app running: it only replies while it is open. Turn on <b>Keep running in the tray when closed</b> in Settings so closing the window keeps it working in the background.</div>
+
+    <nav class="pager" aria-label="Next and previous"><span></span><a href="agents.html">Agents →</a></nav>
+  </main>
+</div>
+<footer class="site-footer">
+  <div class="wrap">
+    <p class="legal">Stand-In is unofficial and is not affiliated with, endorsed by or connected to WhatsApp or Meta. WhatsApp is a trademark of its owner. MIT licensed. <a href="https://github.com/sarthakkaushik927/whatsapp-automation">Source on GitHub</a>.</p>
+  </div>
+</footer>
+</body>
+</html>

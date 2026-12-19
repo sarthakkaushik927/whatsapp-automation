@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#15803d">
+  <title>AI providers and models | Stand-In docs</title>
+  <meta name="description" content="Use Groq, OpenAI, OpenRouter, Ollama, LM Studio or any OpenAI-compatible endpoint, with model rotation and rate-limit cooldowns.">
+  <link rel="canonical" href="https://sarthakkaushik927.github.io/whatsapp-automation/docs/ai-providers.html">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="icon" type="image/png" href="../icon.png">
+  <link rel="stylesheet" href="../styles.css">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Stand-In">
+  <meta property="og:title" content="AI providers and models | Stand-In docs">
+  <meta property="og:description" content="Use Groq, OpenAI, OpenRouter, Ollama, LM Studio or any OpenAI-compatible endpoint, with model rotation and rate-limit cooldowns.">
+  <meta property="og:url" content="https://sarthakkaushik927.github.io/whatsapp-automation/docs/ai-providers.html">
+  <meta property="og:image" content="https://sarthakkaushik927.github.io/whatsapp-automation/assets/screens/overview.png">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../"><img src="../favicon.svg" width="34" height="34" alt=""> Stand-In</a>
+    <nav class="nav" aria-label="Main">
+      <a href="../#features">Features</a>
+      <a href="./" aria-current="page">Docs</a>
+      <a href="../#download">Download</a>
+      <a href="https://github.com/sarthakkaushik927/whatsapp-automation">GitHub</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap docs">
+  <nav class="docs-nav" aria-label="Documentation"><h2>Start</h2><ul><li><a href="index.html">Getting started</a></li></ul><h2>Using Stand-In</h2><ul><li><a href="agents.html">Agents</a></li><li><a href="reply-rules.html">Reply rules</a></li><li><a href="ai-providers.html" aria-current="page">AI providers</a></li></ul><h2>Hosting and updates</h2><ul><li><a href="server.html">Server and Docker</a></li><li><a href="updates.html">Updates</a></li></ul><h2>Reference</h2><ul><li><a href="safety.html">Safety and privacy</a></li><li><a href="faq.html">FAQ and troubleshooting</a></li></ul></nav>
+  <main id="main" class="doc">
+    <h1>AI providers and models</h1>
+
+<p class="intro">Stand-In talks to any service that speaks the OpenAI chat API. You bring the key; replies go only to the provider you pick.</p>
+<div class="shot"><img src="../assets/screens/providers.png" width="1280" height="800" alt="The AI providers page with a key saved and models fetched" loading="lazy"></div>
+<h2 id="providers">Supported providers</h2>
+<table>
+<thead><tr><th>Provider</th><th>Base URL</th><th>Key</th></tr></thead>
+<tbody>
+<tr><td>Groq (default)</td><td><code>https://api.groq.com/openai/v1</code></td><td><a href="https://console.groq.com/keys">console.groq.com/keys</a>, free tier available</td></tr>
+<tr><td>OpenAI</td><td><code>https://api.openai.com/v1</code></td><td><a href="https://platform.openai.com/api-keys">platform.openai.com/api-keys</a></td></tr>
+<tr><td>OpenRouter</td><td><code>https://openrouter.ai/api/v1</code></td><td><a href="https://openrouter.ai/keys">openrouter.ai/keys</a></td></tr>
+<tr><td>Ollama</td><td><code>http://localhost:11434/v1</code></td><td>Not needed. Runs on your machine.</td></tr>
+<tr><td>LM Studio</td><td><code>http://localhost:1234/v1</code></td><td>Not needed. Start its local server first.</td></tr>
+<tr><td>Custom</td><td>Any OpenAI-compatible URL</td><td>Whatever that service requires</td></tr>
+</tbody>
+</table>
+
+<h2 id="keys">Where keys are kept</h2>
+<p>The desktop app encrypts keys with your operating system's credential storage (Windows DPAPI, macOS Keychain, or the Linux secret service). If encryption is unavailable, it refuses to store the key rather than save it in plain text. The dashboard only ever shows whether a key is saved, never the key itself.</p>
+<p>In server mode, keys come from environment variables (<code>GROQ_API_KEY</code>, <code>OPENAI_API_KEY</code>, <code>OPENROUTER_API_KEY</code>) or are saved in the server's private data folder.</p>
+
+<h2 id="models">Models, rotation and cooldowns</h2>
+<ul>
+<li><b>Save key and fetch models</b> lists the chat models your key can use. Speech, embedding, moderation and image models are filtered out.</li>
+<li>Tick models to use only those, or leave all unticked to rotate through every fetched chat model.</li>
+<li>Each reply uses the next model in turn. A model that answers with a rate limit rests for 60 seconds; other failures rest it for 15 seconds, and the next model is tried.</li>
+<li>If a reply sounds like a refusal, another model is tried before a fallback line is used. A sincere "are you a bot?" question is answered honestly and never retried.</li>
+</ul>
+
+<h2 id="tuning">Tuning</h2>
+<table>
+<thead><tr><th>Setting</th><th>Default</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>Memory</td><td>10 messages</td><td>Recent messages per chat sent with each request. 0 turns memory off. Memory lives only in RAM.</td></tr>
+<tr><td>Creativity (temperature)</td><td>0.7</td><td>Lower is more predictable, higher is more varied.</td></tr>
+<tr><td>Max reply length</td><td>500 tokens</td><td>Upper limit for each reply.</td></tr>
+</tbody>
+</table>
+
+    <nav class="pager" aria-label="Next and previous"><a href="reply-rules.html">← Reply rules</a><a href="server.html">Server and Docker →</a></nav>
+  </main>
+</div>
+<footer class="site-footer">
+  <div class="wrap">
+    <p class="legal">Stand-In is unofficial and is not affiliated with, endorsed by or connected to WhatsApp or Meta. WhatsApp is a trademark of its owner. MIT licensed. <a href="https://github.com/sarthakkaushik927/whatsapp-automation">Source on GitHub</a>.</p>
+  </div>
+</footer>
+</body>
+</html>

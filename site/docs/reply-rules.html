@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#15803d">
+  <title>Reply rules | Stand-In docs</title>
+  <meta name="description" content="Control which private chats and groups get replies, per-chat overrides, drafts, quiet hours and reply delays.">
+  <link rel="canonical" href="https://sarthakkaushik927.github.io/whatsapp-automation/docs/reply-rules.html">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="icon" type="image/png" href="../icon.png">
+  <link rel="stylesheet" href="../styles.css">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Stand-In">
+  <meta property="og:title" content="Reply rules | Stand-In docs">
+  <meta property="og:description" content="Control which private chats and groups get replies, per-chat overrides, drafts, quiet hours and reply delays.">
+  <meta property="og:url" content="https://sarthakkaushik927.github.io/whatsapp-automation/docs/reply-rules.html">
+  <meta property="og:image" content="https://sarthakkaushik927.github.io/whatsapp-automation/assets/screens/overview.png">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../"><img src="../favicon.svg" width="34" height="34" alt=""> Stand-In</a>
+    <nav class="nav" aria-label="Main">
+      <a href="../#features">Features</a>
+      <a href="./" aria-current="page">Docs</a>
+      <a href="../#download">Download</a>
+      <a href="https://github.com/sarthakkaushik927/whatsapp-automation">GitHub</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap docs">
+  <nav class="docs-nav" aria-label="Documentation"><h2>Start</h2><ul><li><a href="index.html">Getting started</a></li></ul><h2>Using Stand-In</h2><ul><li><a href="agents.html">Agents</a></li><li><a href="reply-rules.html" aria-current="page">Reply rules</a></li><li><a href="ai-providers.html">AI providers</a></li></ul><h2>Hosting and updates</h2><ul><li><a href="server.html">Server and Docker</a></li><li><a href="updates.html">Updates</a></li></ul><h2>Reference</h2><ul><li><a href="safety.html">Safety and privacy</a></li><li><a href="faq.html">FAQ and troubleshooting</a></li></ul></nav>
+  <main id="main" class="doc">
+    <h1>Reply rules</h1>
+
+<p class="intro">Reply rules decide whether a message gets an answer, which agent writes it, and whether it is sent or kept as a draft.</p>
+<div class="shot"><img src="../assets/screens/rules.png" width="1280" height="800" alt="The Reply rules page" loading="lazy"></div>
+<h2 id="private">Private chats</h2>
+<table>
+<thead><tr><th>Reply to</th><th>Behaviour</th></tr></thead>
+<tbody>
+<tr><td>Everyone</td><td>Replies to every private chat except numbers on the blocklist. This is the default.</td></tr>
+<tr><td>Only selected numbers</td><td>Replies only to numbers on the allowlist.</td></tr>
+</tbody>
+</table>
+<p>Enter numbers with the country code, digits only, for example <code>14155550123</code>. A number saved without its country code still matches the end of the full number. Labels are optional and help you recognise entries.</p>
+
+<h2 id="self">Your self chat</h2>
+<p><b>Reply in my self chat</b> lets you talk to the agent in WhatsApp's "Message yourself" chat. There it acts as your assistant instead of speaking as you. It is off by default.</p>
+
+<h2 id="groups">Groups</h2>
+<table>
+<thead><tr><th>Setting</th><th>Options</th></tr></thead>
+<tbody>
+<tr><td>Group mode</td><td><b>Off</b> (default), <b>Selected groups</b> or <b>All groups</b>.</td></tr>
+<tr><td>Group trigger</td><td><b>When mentioned</b>: when you are tagged or someone replies to your message (default). <b>Every message</b>: anything in the group.</td></tr>
+</tbody>
+</table>
+
+<h2 id="per-chat">Per-chat rules</h2>
+<p>Add a contact number or a group to override the global settings for that chat:</p>
+<ul>
+<li><b>Persona</b>: a different agent for this chat.</li>
+<li><b>Reply rule</b>: <b>Always</b> replies even when the chat is not on your lists; <b>Never</b> skips it completely; <b>Default</b> follows the global rules.</li>
+<li><b>Delivery mode</b>: send automatically or keep as drafts for this chat only.</li>
+<li><b>Extra instructions</b>: added to the prompt for this chat only, for example "This is my manager. Be formal."</li>
+</ul>
+
+<h2 id="delivery">Delivery: drafts or automatic</h2>
+<p>In <b>Drafts</b> mode (the default) each reply waits on the Drafts page, where you can edit, send or discard it. In <b>Automatic</b> mode replies are sent right away. Automatic replies check the rules again just before sending.</p>
+<div class="shot"><img src="../assets/screens/drafts.png" width="1280" height="800" alt="The Drafts page" loading="lazy"></div>
+
+<h2 id="quiet">Quiet hours</h2>
+<p>Pick a start and end time in your computer's local time. The window can cross midnight, such as 22:00 to 07:00. <b>While quiet</b> chooses whether messages in that window are skipped or turned into drafts.</p>
+
+<h2 id="delay">Delay and typing</h2>
+<p>Set a minimum and maximum delay in seconds. Each reply waits a random time in that range, optionally showing "typing…" to the other person. Both are 0 by default.</p>
+
+<h2 id="order">How a decision is made</h2>
+<ol>
+<li>Replies must be enabled on the Overview page.</li>
+<li>A per-chat rule of <b>Never</b> skips the chat; <b>Always</b> skips the list and group checks.</li>
+<li>Private chats check the allowlist or blocklist; groups check the group mode and trigger.</li>
+<li>Quiet hours skip the message or turn it into a draft.</li>
+<li>The delivery mode decides between sending and drafting.</li>
+</ol>
+<p>Every skip is listed with its reason on the <b>Activity</b> page.</p>
+
+    <nav class="pager" aria-label="Next and previous"><a href="agents.html">← Agents</a><a href="ai-providers.html">AI providers →</a></nav>
+  </main>
+</div>
+<footer class="site-footer">
+  <div class="wrap">
+    <p class="legal">Stand-In is unofficial and is not affiliated with, endorsed by or connected to WhatsApp or Meta. WhatsApp is a trademark of its owner. MIT licensed. <a href="https://github.com/sarthakkaushik927/whatsapp-automation">Source on GitHub</a>.</p>
+  </div>
+</footer>
+</body>
+</html>

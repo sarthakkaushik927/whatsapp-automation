@@ -52,6 +52,16 @@ docker run --init -d --name stand-in --restart unless-stopped \
 
 Expose the dashboard through an HTTPS reverse proxy for remote access. Set `ADMIN_COOKIE_SECURE=true`, keep the backend port private, and configure the proxy to stream `/api/events` without buffering. Use `/health` for readiness checks. Update a Docker deployment by rebuilding or pulling the image and recreating the container with the same volume.
 
-Set `DATABASE_URL` to use Postgres for settings, drafts and the WhatsApp session backup. Set `SESSION_STORE=local` to keep the session on disk while settings and drafts use Postgres. For old disk-based installs, set `SESSION_DATA_DIR` to the previous LocalAuth directory to reuse its `session-groq-bot` profile. For an existing Postgres install, agent settings and the existing chunked session are read from the same tables. Server keys entered in the dashboard are stored in its private data directory. Environment-provided keys remain available after a dashboard override is removed.
+### Storage: local by default, Postgres optional
+
+You do not need Postgres. The desktop app always stores everything on your device, and the server keeps settings, drafts, keys and the WhatsApp session in `DATA_DIR` (the `standin-data` volume in Docker).
+
+Only if you want a database, set a connection string (replace every uppercase part):
+
+```sh
+DATABASE_URL=postgresql://USER:PASSWORD@HOST:5432/DATABASE?sslmode=require
+```
+
+With `DATABASE_URL` set, Postgres holds settings, drafts and the WhatsApp session backup. Set `SESSION_STORE=local` to keep the session on disk while settings and drafts use Postgres. For old disk-based installs, set `SESSION_DATA_DIR` to the previous LocalAuth directory to reuse its `session-groq-bot` profile. For an existing Postgres install, agent settings and the existing chunked session are read from the same tables. Server keys entered in the dashboard are stored in its private data directory. Environment-provided keys remain available after a dashboard override is removed.
 
 See the [architecture](docs/ARCHITECTURE.md), [release pipeline](docs/CI.md) and [verification status](docs/STATUS.md).
