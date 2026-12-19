@@ -6,10 +6,12 @@ test('gates initial setup and persists reply rules', async ({ dashboard }) => {
   await dashboard.getByRole('button', { name: 'Accept and continue' }).click();
   await expect(dashboard.getByLabel('Enable replies')).toBeEnabled();
   await dashboard.getByRole('button', { name: 'Reply rules', exact: true }).click();
+  await dashboard.getByRole('tab', { name: 'Timing & delivery' }).click();
   await dashboard.getByLabel('Default delivery mode').selectOption('auto');
   await expect(dashboard.getByRole('status')).toContainText('Settings saved');
   await dashboard.reload();
   await dashboard.getByRole('button', { name: 'Reply rules', exact: true }).click();
+  await dashboard.getByRole('tab', { name: 'Timing & delivery' }).click();
   await expect(dashboard.getByLabel('Default delivery mode')).toHaveValue('auto');
 });
 

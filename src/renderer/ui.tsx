@@ -38,3 +38,14 @@ export function Status({ status }: { status: AppState['whatsapp']['status'] }) {
     {labels[status]}
   </span>;
 }
+
+/** In-page tabs. Panels render only the selected tab, so the page stays short. */
+export function Tabs<T extends string>({ label, tabs, value, onChange }: {
+  label: string; tabs: readonly T[]; value: T; onChange: (tab: T) => void;
+}) {
+  return <div role="tablist" aria-label={label} className="flex flex-wrap gap-1 border-b border-line">
+    {tabs.map(tab => <button key={tab} type="button" role="tab" aria-selected={tab === value} onClick={() => onChange(tab)}
+      className={'-mb-px border-b-2 px-3.5 py-2.5 font-medium ' +
+        (tab === value ? 'border-accent text-accent' : 'border-transparent text-muted hover:text-copy')}>{tab}</button>)}
+  </div>;
+}

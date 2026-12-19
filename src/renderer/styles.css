@@ -22,10 +22,10 @@
   h3 { @apply text-sm font-semibold; }
   label { @apply font-medium; }
   small { @apply text-muted; }
-  input:not([type=checkbox]), textarea, select {
+  input:not([type=checkbox]):not([type=radio]), textarea, select {
     @apply min-h-10 w-full rounded border border-line bg-white px-3 py-2 text-copy placeholder:text-muted;
   }
-  input[type=checkbox] { @apply h-4 w-4 shrink-0 accent-accent; }
+  input[type=checkbox], input[type=radio] { @apply h-4 w-4 shrink-0 accent-accent; }
   textarea { @apply min-h-24 resize-y; }
   :focus-visible { @apply outline-2 outline-offset-2 outline-accent; }
 }

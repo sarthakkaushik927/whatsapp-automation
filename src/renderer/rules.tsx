@@ -2,7 +2,7 @@ import { useId, useState } from 'react';
 import { numberHint } from './numbers.ts';
 import type { AppState, ChatOverride, GroupEntry, NumberEntry, Settings } from '../shared/types.ts';
 import { api } from './client.ts';
-import { Card, Field, Select, Toggle } from './ui.tsx';
+import { Card, Field, Select, Tabs, Toggle } from './ui.tsx';
 import type { Run } from './ui.tsx';
 
 interface RulesProps {
@@ -27,7 +27,7 @@ function NumberList({ title, entries, busy, save }: {
       setNumber(''); setLabel('');
     }}>
       <div className="grid-pair">
-        <Field label="Phone number with country code"><input type="tel" inputMode="tel" required value={number}
+        <Field label="Number with country code"><input type="tel" inputMode="tel" required value={number}
           onChange={event => setNumber(event.target.value)} placeholder="e.g. 91 98765 43210" aria-describedby={hintId} /></Field>
         <Field label="Name (optional)"><input value={label} onChange={event => setLabel(event.target.value)} placeholder="e.g. Mom" /></Field>
       </div>
@@ -45,7 +45,7 @@ function NumberList({ title, entries, busy, save }: {
 function GroupList({ state, busy, run, update }: RulesProps) {
   const [groups, setGroups] = useState<GroupEntry[]>([]);
   const { allowedGroups, groupMode, groupTrigger } = state.settings;
-  return <Card title="Group replies">
+  return <Card title="Group replies" description="Groups are off unless you choose them here.">
     <Field label="Group mode"><Select value={groupMode} disabled={busy} values={[
       ['off', 'Off'], ['selected', 'Selected groups'], ['all', 'All groups'],
     ]} onChange={event => update({ groupMode: event.target.value as Settings['groupMode'] })} /></Field>
@@ -67,7 +67,7 @@ const emptyOverride: ChatOverride = { id: '', kind: 'contact', label: '' };
 function Overrides({ state, busy, run }: RulesProps) {
   const [value, setValue] = useState(emptyOverride);
   const change = (patch: Partial<ChatOverride>) => setValue({ ...value, ...patch });
-  return <Card title="Chat overrides" description="Set a different persona, reply rule or delivery mode for a contact or group.">
+  return <Card title="Per-chat rules" description="Give one contact or group its own persona, reply rule, delivery mode or instructions.">
     <form className="space-y-3" onSubmit={event => {
       event.preventDefault();
       const id = value.kind === 'contact' ? value.id.replace(/\D/g, '') : value.id.trim();
@@ -100,37 +100,43 @@ function Overrides({ state, busy, run }: RulesProps) {
   </Card>;
 }
 
+const ruleTabs = ['Who gets replies', 'Groups', 'Per-chat rules', 'Timing & delivery'] as const;
+
 export function Rules(props: RulesProps) {
   const { state, busy, update } = props;
   const { settings } = state;
   const { quietHours, delay } = settings;
+  const [tab, setTab] = useState<typeof ruleTabs[number]>('Who gets replies');
+  const listOnly = settings.replyMode === 'allowlist';
   return <div className="space-y-5">
-    <div className="grid-pair">
-      <Card title="Private replies">
-        <Field label="Reply to"><Select value={settings.replyMode} disabled={busy} values={[
-          ['everyone', 'Everyone except blocked numbers'], ['allowlist', 'Only allowed numbers'], ['blocklist', 'Everyone except blocked numbers (blocklist)'],
-        ]} onChange={event => update({ replyMode: event.target.value as Settings['replyMode'] })} /></Field>
+    <Tabs label="Reply rule sections" tabs={ruleTabs} value={tab} onChange={setTab} />
+    {tab === 'Who gets replies' && <div className="grid-pair">
+      <Card title="Private chats" description="Who gets a reply when they message you directly.">
+        <fieldset className="grid gap-2" disabled={busy}>
+          <legend className="sr-only">Reply to</legend>
+          <label className="flex items-start gap-2.5"><input type="radio" name="replyMode" className="mt-1 accent-accent"
+            checked={!listOnly} onChange={() => update({ replyMode: 'everyone' })} />
+            <span>Everyone<span className="muted block font-normal">Except numbers you block.</span></span></label>
+          <label className="flex items-start gap-2.5"><input type="radio" name="replyMode" className="mt-1 accent-accent"
+            checked={listOnly} onChange={() => update({ replyMode: 'allowlist' })} />
+            <span>Only people on my list<span className="muted block font-normal">Everyone else is ignored.</span></span></label>
+        </fieldset>
         <Toggle label="Reply in my self chat" checked={settings.selfChat} disabled={busy} onChange={selfChat => update({ selfChat })} />
+        <p className="muted">In your own "Message yourself" chat, Stand-In acts as your assistant.</p>
+      </Card>
+      {listOnly
+        ? <NumberList title="Allowed numbers" entries={settings.allowedNumbers} busy={busy} save={allowedNumbers => update({ allowedNumbers })} />
+        : <NumberList title="Blocked numbers" entries={settings.blockedNumbers} busy={busy} save={blockedNumbers => update({ blockedNumbers })} />}
+    </div>}
+    {tab === 'Groups' && <GroupList {...props} />}
+    {tab === 'Per-chat rules' && <Overrides {...props} />}
+    {tab === 'Timing & delivery' && <div className="grid-pair">
+      <Card title="Delivery" description="Drafts wait for you on the Drafts page. Automatic replies are sent right away.">
         <Field label="Default delivery mode"><Select value={settings.sendMode} disabled={busy}
           values={[[ 'draft', 'Save drafts for approval'], ['auto', 'Send automatically']]}
           onChange={event => update({ sendMode: event.target.value as Settings['sendMode'] })} /></Field>
       </Card>
-      <GroupList {...props} />
-      <NumberList title="Allowed numbers" entries={settings.allowedNumbers} busy={busy} save={allowedNumbers => update({ allowedNumbers })} />
-      <NumberList title="Blocked numbers" entries={settings.blockedNumbers} busy={busy} save={blockedNumbers => update({ blockedNumbers })} />
-      <Card title="Quiet hours" description="Uses the local time of the device running Stand-In.">
-        <Toggle label="Enable quiet hours" checked={quietHours.enabled} disabled={busy}
-          onChange={enabled => update({ quietHours: { ...quietHours, enabled } })} />
-        <div className="grid-pair">
-          <Field label="Start"><input type="time" key={'start' + quietHours.start} defaultValue={quietHours.start} disabled={busy}
-            onBlur={event => { if (event.target.value !== quietHours.start) update({ quietHours: { ...quietHours, start: event.target.value } }); }} /></Field>
-          <Field label="End"><input type="time" key={'end' + quietHours.end} defaultValue={quietHours.end} disabled={busy}
-            onBlur={event => { if (event.target.value !== quietHours.end) update({ quietHours: { ...quietHours, end: event.target.value } }); }} /></Field>
-        </div>
-        <Field label="While quiet"><Select value={quietHours.action} disabled={busy} values={[[ 'skip', 'Skip replies'], ['draft', 'Queue drafts']]}
-          onChange={event => update({ quietHours: { ...quietHours, action: event.target.value as 'draft' | 'skip' } })} /></Field>
-      </Card>
-      <Card title="Reply timing">
+      <Card title="Reply timing" description="A random wait before each reply, so it feels less instant.">
         <div className="grid-pair">
           <Field label="Minimum delay (seconds)"><input type="number" min={0} max={120} key={'min' + delay.minSeconds}
             defaultValue={delay.minSeconds} disabled={busy} onBlur={event => {
@@ -146,7 +152,18 @@ export function Rules(props: RulesProps) {
         <Toggle label="Show typing during delay" checked={delay.typing} disabled={busy}
           onChange={typing => update({ delay: { ...delay, typing } })} />
       </Card>
-    </div>
-    <Overrides {...props} />
+      <Card title="Quiet hours" description="Uses the local time of the device running Stand-In.">
+        <Toggle label="Enable quiet hours" checked={quietHours.enabled} disabled={busy}
+          onChange={enabled => update({ quietHours: { ...quietHours, enabled } })} />
+        <div className="grid-pair">
+          <Field label="Start"><input type="time" key={'start' + quietHours.start} defaultValue={quietHours.start} disabled={busy}
+            onBlur={event => { if (event.target.value !== quietHours.start) update({ quietHours: { ...quietHours, start: event.target.value } }); }} /></Field>
+          <Field label="End"><input type="time" key={'end' + quietHours.end} defaultValue={quietHours.end} disabled={busy}
+            onBlur={event => { if (event.target.value !== quietHours.end) update({ quietHours: { ...quietHours, end: event.target.value } }); }} /></Field>
+        </div>
+        <Field label="While quiet"><Select value={quietHours.action} disabled={busy} values={[[ 'skip', 'Skip replies'], ['draft', 'Queue drafts']]}
+          onChange={event => update({ quietHours: { ...quietHours, action: event.target.value as 'draft' | 'skip' } })} /></Field>
+      </Card>
+    </div>}
   </div>;
 }

@@ -4,29 +4,43 @@ import type { AppState, Draft, Settings } from '../shared/types.ts';
 import { api } from './client.ts';
 import { Card, Status, Toggle } from './ui.tsx';
 import type { Run } from './ui.tsx';
+import { replySummary, setupSteps } from './setup.ts';
 
-export function Overview({ state, run, busy, update, openProviders }: {
-  state: AppState; run: Run; busy: boolean; update: (patch: Partial<Settings>) => void; openProviders: () => void;
+export type Go = (page: 'AI providers' | 'Reply rules' | 'Drafts' | 'Agents') => void;
+
+function Checklist({ state, busy, update, go }: { state: AppState; busy: boolean; update: (patch: Partial<Settings>) => void; go: Go }) {
+  const steps = setupSteps(state);
+  const remaining = steps.filter(step => !step.done).length;
+  if (!remaining) return null;
+  return <Card title="Get started" description={remaining + ' of ' + steps.length + ' steps left. Do them in order.'}>
+    <ol className="divider-list">
+      {steps.map((step, index) => <li key={step.id} className="flex flex-wrap items-start gap-3 py-3">
+        <span aria-hidden="true" className={'grid size-7 shrink-0 place-items-center rounded-full text-xs font-semibold ' +
+          (step.done ? 'bg-accent text-white' : 'border border-line bg-white text-muted')}>{step.done ? '✓' : index + 1}</span>
+        <div className="min-w-0 flex-1">
+          <h3>{step.title}<span className="sr-only">{step.done ? ' (done)' : ' (to do)'}</span></h3>
+          <p className="muted mt-0.5">{step.id === 'notice' && !step.done ? DISCLAIMER : step.detail}</p>
+        </div>
+        {step.id === 'notice' && !step.done &&
+          <button className="button primary" disabled={busy} onClick={() => update({ disclaimerAccepted: true })}>Accept and continue</button>}
+        {step.id === 'provider' && !step.done && <button className="button" onClick={() => go('AI providers')}>Open AI providers</button>}
+        {step.id === 'rules' && <button className="button" onClick={() => go('Reply rules')}>Review</button>}
+      </li>)}
+    </ol>
+  </Card>;
+}
+
+export function Overview({ state, run, busy, update, go }: {
+  state: AppState; run: Run; busy: boolean; update: (patch: Partial<Settings>) => void; go: Go;
 }) {
   const { browser, whatsapp, settings, stats, models } = state;
   const ready = whatsapp.status === 'ready';
   const accepted = settings.disclaimerAccepted;
+  const browserProblem = !browser.path || Boolean(browser.error) || browser.downloadProgress !== null;
   return <div className="space-y-5">
-    {!accepted && <section className="rounded-xl border border-accent/30 bg-accent/5 p-4">
-      <h2>Before connecting WhatsApp</h2>
-      <p className="muted mb-3 mt-1 max-w-3xl">{DISCLAIMER}</p>
-      <button className="button primary" disabled={busy} onClick={() => update({ disclaimerAccepted: true })}>Accept and continue</button>
-    </section>}
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-      {[
-        ['Replies sent', stats.replies], ['Pending drafts', state.drafts.length],
-        ['Chats in memory', stats.chatsInMemory], ['Errors', stats.errors],
-      ].map(([label, value]) => <div className="card" key={label}>
-        <div className="muted text-xs">{label}</div><div className="mt-2 font-mono text-2xl tabular-nums">{value}</div>
-      </div>)}
-    </div>
+    <Checklist state={state} busy={busy} update={update} go={go} />
     <div className="grid-pair">
-      <Card title="WhatsApp connection">
+      <Card title="WhatsApp">
         <div className="cluster"><Status status={whatsapp.status} />
           {whatsapp.me && <span>{whatsapp.me.name} <span className="muted">+{whatsapp.me.number}</span></span>}
         </div>
@@ -35,31 +49,46 @@ export function Overview({ state, run, busy, update, openProviders }: {
           <img width="220" height="220" className="rounded-lg" src={whatsapp.qr} alt="WhatsApp pairing QR code" />
           <p className="muted">On your phone, open WhatsApp → Linked devices → Link a device and scan this code.</p>
         </div>}
+        {browserProblem && <div className="space-y-2 rounded border border-line bg-canvas p-3">
+          <h3>Browser</h3>
+          <p className="muted">{browser.path ? 'Using ' + browser.path : 'Stand-In needs Chrome, Edge or Chromium to connect. None was found.'}</p>
+          {browser.error && <p className="text-alert">{browser.error}</p>}
+          {browser.downloadProgress !== null && <progress className="w-full accent-accent" aria-label="Browser download" max={1} value={browser.downloadProgress} />}
+          <div className="cluster">
+            <button className="button" disabled={busy} onClick={() => void run(api.detectBrowser, 'Browser check completed.')}>Detect browser</button>
+            <button className="button" disabled={busy} onClick={() => void run(api.downloadBrowser, 'Browser installed.')}>Download Chrome</button>
+          </div>
+        </div>}
         <div className="cluster">
           <button className="button" disabled={busy || whatsapp.busy || !accepted || !browser.path || whatsapp.status === 'disabled'}
             onClick={() => void run(api.restartWhatsApp)}>{ready ? 'Restart connection' : 'Connect again'}</button>
           <button className="button danger" disabled={busy || whatsapp.busy || !accepted || whatsapp.status === 'disabled'}
             onClick={() => { if (window.confirm('Unlink WhatsApp and clear pending drafts?')) void run(api.logoutWhatsApp); }}>Unlink account</button>
         </div>
+        {!browserProblem && <details className="muted">
+          <summary className="cursor-pointer">Browser</summary>
+          <p className="mt-2 break-all font-mono text-xs">{browser.path}</p>
+          <button className="button mt-2" disabled={busy} onClick={() => void run(api.detectBrowser, 'Browser check completed.')}>Detect browser</button>
+        </details>}
       </Card>
-      <Card title="Reply controls">
+      <Card title="Replies">
         <Toggle label="Enable replies" checked={settings.enabled} disabled={busy || !accepted}
           onChange={enabled => update({ enabled })} />
-        <p className="muted">{settings.sendMode === 'draft' ? 'Replies wait for approval in Drafts.' : 'Eligible messages receive automatic replies.'}</p>
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="tag">{models.active.length} active models</span>
-          <button className="button" onClick={openProviders}>Configure AI provider</button>
-        </div>
-      </Card>
-      <Card title="Browser" description="Stand-In uses Chrome, Edge or Chromium to connect.">
-        {browser.path && <p className="muted break-all font-mono text-xs">{browser.path}</p>}
-        {browser.error && <p className="text-alert">{browser.error}</p>}
-        {browser.downloadProgress !== null && <progress className="w-full accent-accent" aria-label="Browser download" max={1} value={browser.downloadProgress} />}
+        <p className="muted">{replySummary(settings)}</p>
         <div className="cluster">
-          <button className="button" disabled={busy} onClick={() => void run(api.detectBrowser, 'Browser check completed.')}>Detect browser</button>
-          <button className="button" disabled={busy} onClick={() => void run(api.downloadBrowser, 'Browser installed.')}>Download Chrome</button>
+          <span className="tag">{models.active.length} active {models.active.length === 1 ? 'model' : 'models'}</span>
+          <button className="button" onClick={() => go('Reply rules')}>Change reply rules</button>
+          {state.drafts.length > 0 && <button className="button primary" onClick={() => go('Drafts')}>Review {state.drafts.length} {state.drafts.length === 1 ? 'draft' : 'drafts'}</button>}
         </div>
       </Card>
+    </div>
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      {[
+        ['Replies sent', stats.replies], ['Pending drafts', state.drafts.length],
+        ['Chats in memory', stats.chatsInMemory], ['Errors', stats.errors],
+      ].map(([label, value]) => <div className="card" key={label}>
+        <div className="muted text-xs">{label}</div><div className="mt-2 font-mono text-2xl tabular-nums">{value}</div>
+      </div>)}
     </div>
   </div>;
 }
