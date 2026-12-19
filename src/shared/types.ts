@@ -1,7 +1,7 @@
 // Shared data shapes used by the bot core, Electron main, server mode and the renderer.
 // Keep this file free of Node or DOM imports: it is bundled into every target.
 
-export type ReplyMode = 'everyone' | 'allowlist';
+export type ReplyMode = 'everyone' | 'allowlist' | 'blocklist';
 export type GroupMode = 'off' | 'selected' | 'all';
 export type GroupTrigger = 'mention' | 'all';
 /** auto: send replies. draft: queue the reply and wait for the owner to approve it. */
@@ -86,6 +86,7 @@ export interface Settings {
   launchOnLogin: boolean;
   /** Desktop only: closing the window hides it to the tray instead of quitting. */
   closeToTray: boolean;
+  autoUpdate: boolean;
   /** The user accepted the "unofficial, may get your account banned" notice. */
   disclaimerAccepted: boolean;
 }
@@ -111,6 +112,8 @@ export interface Persona {
   ownerName: string;
   /** Free-form background: who the owner is, what they do. */
   about: string;
+  /** Additional instructions for the agent, applied before the fixed AI disclosure rule. */
+  instructions?: string;
   styleRules: string[];
   examples: PersonaExample[];
   /** "match" replies in the sender's language; otherwise a language name such as "English". */
@@ -168,6 +171,7 @@ export interface ActivityItem {
 
 export interface Draft {
   id: string;
+  account: string;
   chatId: string;
   name: string;
   incoming: string;
@@ -198,6 +202,13 @@ export interface AppInfo {
   mode: 'desktop' | 'server';
 }
 
+export interface UpdateInfo {
+  status: 'unsupported' | 'idle' | 'checking' | 'current' | 'available' | 'downloading' | 'ready' | 'error';
+  version: string | null;
+  progress: number | null;
+  message: string | null;
+}
+
 /** Everything the dashboard shows, in one snapshot. */
 export interface AppState {
   app: AppInfo;
@@ -211,4 +222,5 @@ export interface AppState {
   stats: Stats;
   activity: ActivityItem[];
   drafts: Draft[];
+  update?: UpdateInfo;
 }

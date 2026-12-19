@@ -1,7 +1,8 @@
 // Contracts between the bot core (src/core) and its hosts (Electron main, server mode).
 // The core never imports electron or express. pg is only loaded (dynamically) by src/core/stores/postgres*.
 // Hosts pass these in.
-import type { StandInApi } from '../shared/api.ts';
+import type { PersonaEditInput, PersonaEditResult, StandInApi } from '../shared/api.ts';
+import type { Store } from 'whatsapp-web.js';
 import type {
   ActivityItem,
   ActivityType,
@@ -62,6 +63,8 @@ export interface BotOptions {
   personas: PersonaPaths;
   session: SessionConfig;
   browser: BrowserProvider;
+  remoteStore?: Store;
+  noSandbox?: boolean;
   /** Defaults applied before stored settings, e.g. from env in server mode. */
   settingsDefaults?: Partial<Settings>;
   /** Do not start WhatsApp (UI testing). */
@@ -92,6 +95,7 @@ export interface ReplyResult {
 
 export interface AiEngine {
   reply(req: ReplyRequest): Promise<ReplyResult>;
+  suggestPersonaEdit(input: PersonaEditInput): Promise<PersonaEditResult>;
   /** Rebuild providers/model rotation from settings and stored keys. */
   configure(settings: Settings, keys: Record<string, string>): void;
   refreshModels(): Promise<void>;

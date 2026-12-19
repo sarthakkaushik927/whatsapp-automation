@@ -7,6 +7,24 @@ export interface TestReplyInput {
   /** Who is sending it, e.g. "a close friend named Sam". */
   context?: string;
   personaId?: string;
+  personaDraft?: Persona;
+}
+
+export interface PersonaEditTurn {
+  role: 'user' | 'assistant';
+  text: string;
+}
+
+export interface PersonaEditInput {
+  persona: Persona;
+  request: string;
+  history: PersonaEditTurn[];
+}
+
+export interface PersonaEditResult {
+  message: string;
+  persona: Persona;
+  model: string;
 }
 
 export interface StandInApi {
@@ -24,12 +42,15 @@ export interface StandInApi {
   clearMemory(): Promise<void>;
   refreshModels(): Promise<void>;
   testReply(input: TestReplyInput): Promise<{ reply: string; model: string }>;
+  suggestPersonaEdit(input: PersonaEditInput): Promise<PersonaEditResult>;
   approveDraft(id: string, text?: string): Promise<void>;
   discardDraft(id: string): Promise<void>;
   /** Look for Chrome/Edge/Chromium again. */
   detectBrowser(): Promise<void>;
   /** Download Chrome for Testing into app data; progress arrives through state updates. */
   downloadBrowser(): Promise<void>;
+  checkForUpdates(): Promise<void>;
+  installUpdate(): Promise<void>;
 }
 
 /** Method names callable over IPC/HTTP. The backend rejects anything else. */
@@ -47,10 +68,13 @@ export const API_METHODS = [
   'clearMemory',
   'refreshModels',
   'testReply',
+  'suggestPersonaEdit',
   'approveDraft',
   'discardDraft',
   'detectBrowser',
   'downloadBrowser',
+  'checkForUpdates',
+  'installUpdate',
 ] as const satisfies readonly (keyof StandInApi)[];
 
 export type ApiMethod = (typeof API_METHODS)[number];

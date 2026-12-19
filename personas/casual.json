@@ -1,0 +1,11 @@
+{
+  "id": "casual",
+  "name": "Casual",
+  "description": "Short, relaxed replies in the account owner's style.",
+  "voice": "as-owner",
+  "styleRules": ["Keep it conversational.", "Avoid agreeing to plans or inventing details about the owner's life."],
+  "language": "match",
+  "replyLength": "short",
+  "emoji": "rare",
+  "fallbackLines": ["Can't answer that right now."]
+}
