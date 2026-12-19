@@ -1,5 +1,5 @@
 // Runs inside Electron. Stages a folder holding an app.asar, like an update does, and reports
-// whether Electron's patched fs and original-fs can delete it.
+// whether Electron's patched fs and original-fs can delete it, in result.json.
 const { app } = require('electron');
 const asar = require('@electron/asar');
 const fs = require('node:fs');
@@ -28,5 +28,6 @@ async function run() {
 
 app.whenReady()
   .then(run)
-  .then(results => process.stdout.write('RESULT ' + JSON.stringify(results) + '\n'), error => process.stdout.write('ERROR ' + error.message + '\n'))
+  .then(results => results, error => ({ error: error.message }))
+  .then(result => plain.writeFileSync(path.join(process.env.STANDIN_ASAR_TEST_DIR, 'result.json'), JSON.stringify(result)))
   .finally(() => app.exit(0));

@@ -15,3 +15,5 @@
 The app reads the latest stable release and downloads the matching asset only when its expected size and SHA-256 digest are available. The platform helper waits for the old process to exit, moves the old package aside, launches the replacement, and waits for the dashboard’s readiness marker. It removes the old package on success and attempts to restore it if startup fails. The app’s profile is stored outside the install location.
 
 Workflows use the current major versions of the official actions (checkout v7, setup-node v7, upload-artifact v7, download-artifact v8, configure-pages v6, upload-pages-artifact v5, deploy-pages v5).
+
+The platform matrix is fail-fast: if one platform fails, the other jobs are cancelled, since a release needs all three packages.

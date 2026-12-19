@@ -18,7 +18,8 @@ concurrency:
 jobs:
   package:
     strategy:
-      fail-fast: false
+      # One failed platform cancels the others; a release needs all three anyway.
+      fail-fast: true
       matrix:
         include:
           - os: windows-latest
