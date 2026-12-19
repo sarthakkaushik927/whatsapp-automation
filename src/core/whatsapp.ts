@@ -14,7 +14,10 @@ import type { Incoming } from './rules.ts';
 // whatsapp-web.js supplies its serialized identifiers under this property.
 // oxlint-disable eslint/no-underscore-dangle
 const clientId = 'groq-bot';
-const startupLimit = 100_000;
+// Loading a saved session makes WhatsApp Web sync existing chats, which can take minutes on a slow
+// machine or a large account. These limits match what the original bot needed.
+const startupLimit = 240_000;
+const retryDelays = [30_000, 60_000, 120_000, 240_000];
 const operationLimit = 5_000;
 type Delivery = { message: Incoming; signal: AbortSignal; send: (text: string) => Promise<void>; typing: () => Promise<void>; clearTyping: () => Promise<void> };
 interface BrowserRun {
@@ -22,6 +25,18 @@ interface BrowserRun {
   auth: AuthStrategy;
   controller: AbortController;
   browser?: Process;
+}
+
+/** A short, specific reason for a failed start, instead of a generic message. */
+export function startupFailure(error: unknown) {
+  const text = error instanceof Error ? error.message : String(error ?? '');
+  if (/timed out|timeout/i.test(text)) return 'WhatsApp Web took too long to load (' + text.split('\n')[0]!.slice(0, 160) + ').';
+  if (/user data directory is already in use|SingletonLock|already running/i.test(text)) {
+    return 'The WhatsApp session is in use by another Chrome window. Close it, then retry.';
+  }
+  if (/ERR_INTERNET_DISCONNECTED|ERR_NAME_NOT_RESOLVED|ENOTFOUND|net::/i.test(text)) return 'No connection to WhatsApp Web. Check your internet.';
+  if (/Failed to launch|spawn|ENOENT|EACCES/i.test(text)) return 'Chrome could not be started (' + text.split('\n')[0]!.slice(0, 160) + ').';
+  return 'WhatsApp could not start: ' + (text.split('\n')[0]?.slice(0, 200) || 'unknown error') + '.';
 }
 
 function backupRemoteSession(auth: WhatsApp.RemoteAuth, store: Store, signal: AbortSignal, log: ActivitySink) {
@@ -61,6 +76,8 @@ export function createWhatsApp(options: {
   remoteStore?: Store;
   disabled: boolean;
   noSandbox?: boolean;
+  /** Looks for the browser again before an automatic retry, like the Detect browser button. */
+  findBrowser?: () => Promise<string | null>;
   log: ActivitySink;
   changed: () => void;
   onMessage: (delivery: Delivery) => Promise<void>;
@@ -70,6 +87,7 @@ export function createWhatsApp(options: {
   let run: BrowserRun | null = null;
   let starting = false;
   let retry: NodeJS.Timeout | undefined;
+  let failures = 0;
   let browserPath: string | null = null;
 
   function update(patch: Partial<WhatsAppInfo>) {
@@ -94,7 +112,8 @@ export function createWhatsApp(options: {
     browserPath = path;
     if (options.disabled || run || starting) return;
     if (!path) {
-      update({ status: 'needs_browser', qr: null, me: null });
+      update({ status: 'needs_browser', qr: null, me: null,
+        error: 'No browser is loaded. Stand-In needs Chrome, Edge or Chromium: select Detect browser or Download Chrome.' });
       return;
     }
     starting = true;
@@ -114,8 +133,8 @@ export function createWhatsApp(options: {
         : new WhatsApp.LocalAuth({ clientId, dataPath: session.dataPath });
       if (auth instanceof WhatsApp.RemoteAuth && remoteStore) backupRemoteSession(auth, remoteStore, controller.signal, log);
       const client = new WhatsApp.Client({
-        authStrategy: auth, authTimeoutMs: 60_000, qrMaxRetries: 10, webVersionCache: { type: 'none' },
-        puppeteer: { protocolTimeout: 12_000 },
+        authStrategy: auth, authTimeoutMs: 180_000, qrMaxRetries: 10, webVersionCache: { type: 'none' },
+        puppeteer: { protocolTimeout: 120_000 },
       }) as Client & { options: ClientOptions };
       const current: BrowserRun = { client, controller, auth };
       run = current;
@@ -155,6 +174,7 @@ export function createWhatsApp(options: {
       client.on('ready', () => {
         qrVersion++;
         if (!active()) return;
+        failures = 0;
         const { wid, pushname } = client.info;
         ids.add(wid._serialized);
         update({ status: 'ready', qr: null, me: { number: wid.user, name: pushname || '' }, error: null });
@@ -220,16 +240,31 @@ export function createWhatsApp(options: {
       client.on('message', msg => { if (!msg.fromMe) dispatch(msg, false); });
       client.on('message_create', msg => { if (msg.fromMe && msg.to && !msg.to.endsWith('@g.us')) dispatch(msg, true); });
       update({ status: 'starting', qr: null, me: null, error: null });
-      void bounded(client.initialize(), startupLimit, 'WhatsApp startup timed out.').catch(async () => {
+      void bounded(client.initialize(), startupLimit, 'WhatsApp startup timed out.').catch(async (error: unknown) => {
         if (!active()) return;
         await stop();
         if (!run && ['starting', 'qr', 'authenticated'].includes(state.status)) {
-          update({ status: 'error', qr: null, error: 'WhatsApp could not start. Check your browser, connection and session, then retry.' });
+          const delay = retryDelays[failures];
+          failures++;
+          const reason = startupFailure(error);
+          log.add('error', { text: 'WhatsApp could not start: ' + reason });
+          update({ status: 'error', qr: null, error: reason + (delay ? ' Retrying in ' + delay / 1000 + ' seconds.' : ' Select Connect again to retry.') });
+          if (delay) {
+            clearTimeout(retry);
+            retry = setTimeout(() => {
+              if (run || state.status !== 'error') return;
+              void (options.findBrowser ? options.findBrowser().catch(() => browserPath) : Promise.resolve(browserPath))
+                .then(found => restart(found)).catch(() => {});
+            }, delay);
+            retry.unref();
+          }
         }
       });
-    } catch {
+    } catch (error) {
       if (run?.controller === controller) await stop();
-      update({ status: 'error', error: 'WhatsApp could not start. Check the browser and session settings.' });
+      const reason = startupFailure(error);
+      log.add('error', { text: 'WhatsApp could not start: ' + reason });
+      update({ status: 'error', error: reason });
     } finally {
       starting = false;
     }

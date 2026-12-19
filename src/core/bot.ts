@@ -86,6 +86,7 @@ export async function createBot(opts: BotOptions): Promise<Bot> {
   const wa = createWhatsApp({
     session: opts.session, disabled: Boolean(opts.disableWhatsApp), remoteStore: opts.remoteStore,
     noSandbox: opts.noSandbox, changed: change, log,
+    findBrowser: async () => (browserPath = await opts.browser.detect()),
     onMessage({ message, signal, send, typing, clearTyping }) {
       if (closed || seen.has(message.id) || !settings.enabled) return Promise.resolve();
       if (seen.size > 1000) seen.clear();
