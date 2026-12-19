@@ -23,3 +23,9 @@ Last updated: 2026-12-19.
 - Installing and running the macOS DMG and Linux AppImage on real machines; in-app updates from a published release.
 - Postgres storage and RemoteAuth session restore (optional server feature).
 - Local Docker: the Docker daemon on this machine returns HTTP 500, so only the CI smoke test covers the image.
+
+## TODO
+
+- Google Search Console: the URL-prefix property `https://sarthakkaushik927.github.io/whatsapp-automation/` is verified (meta tag in `site/index.html`). The submitted sitemap shows "Couldn't fetch", although `sitemap.xml` returns 200 with valid XML to Googlebot. Recheck in a few days; if it still fails, submit `sitemap.txt` (also live), and use URL inspection → Test live URL on the sitemap. Ignore the stray `/sitemap.xml` entry (domain root, 404).
+- Decide whether to delete the unused `gh-pages` branch (Pages now deploys from `site/` via Actions).
+- Run the live checks listed under "Not verified" (WhatsApp QR, real AI replies, Chrome cleanup on quit).
