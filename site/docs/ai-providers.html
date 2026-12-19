@@ -60,6 +60,7 @@
 <li><b>Save key and fetch models</b> lists the chat models your key can use. Speech, embedding, moderation and image models are filtered out.</li>
 <li>Tick models to use only those, or leave all unticked to rotate through every fetched chat model.</li>
 <li>Each reply uses the next model in turn. A model that answers with a rate limit rests for 60 seconds; other failures rest it for 15 seconds, and the next model is tried.</li>
+<li><b>When the selected models are rate-limited, use other available models</b> (on by default): if every model you ticked is resting, Stand-In tries up to three other chat models from the same provider instead of skipping the reply. Turn it off to use only your selection.</li>
 <li>If a reply sounds like a refusal, another model is tried before a fallback line is used. A sincere "are you a bot?" question is answered honestly and never retried.</li>
 </ul>
 
