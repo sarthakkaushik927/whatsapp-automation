@@ -1,7 +1,10 @@
 import { execFile, spawn } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
 import { constants, createWriteStream } from 'node:fs';
-import { access, chmod, copyFile, mkdir, mkdtemp, readFile, realpath, rm, stat, writeFile } from 'node:fs/promises';
+import { access, chmod, copyFile, mkdir, mkdtemp, readFile, realpath, stat, writeFile } from 'node:fs/promises';
+// Electron's patched fs treats app.asar as a folder and keeps it open, so deleting a staged package
+// with it fails (EBUSY). original-fs is Node's unpatched fs.
+import { promises as plainFs } from 'original-fs';
 import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { Readable, Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
@@ -107,10 +110,14 @@ async function stageUpdate(platform: Platform, install: { current: string; entry
       receipt: join(dataDir, 'last-result'), version: update.version, pid: process.pid };
   } catch (error) {
     if (dirname(stage) === parent && basename(stage).startsWith('.standin-stage-')) {
-      await rm(stage, { recursive: true, force: true, maxRetries: 3 }).catch(() => {});
+      await removeStage(stage);
     }
     throw error;
   }
+}
+
+async function removeStage(stage: string) {
+  await plainFs.rm(stage, { recursive: true, force: true, maxRetries: 3 }).catch(() => {});
 }
 
 async function handoff(platform: Platform, plan: InstallPlan, assetsDir: string) {
@@ -237,7 +244,7 @@ export async function createUpdater(options: {
       if (!plan) return;
       const { stage, parent } = plan;
       if (dirname(stage) === parent && basename(stage).startsWith('.standin-stage-')) {
-        await rm(stage, { recursive: true, force: true, maxRetries: 3 }).catch(() => {});
+        await removeStage(stage);
       }
     },
     get ready() { return plan !== null; },
