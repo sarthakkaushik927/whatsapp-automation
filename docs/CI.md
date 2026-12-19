@@ -8,9 +8,11 @@
 
 | Platform | Installer | Update asset |
 | --- | --- | --- |
-| Windows x64 | `StandIn-Setup.exe` | `StandIn-Windows-update.zip` |
-| macOS universal | `StandIn-macOS.dmg` | `StandIn-macOS-update.zip` |
-| Linux x64 | `StandIn-Linux.AppImage` | Same AppImage |
+| Windows x64 | `StandIn-Setup-<version>.exe` | `StandIn-Windows-update.zip` |
+| macOS universal | `StandIn-macOS-<version>.dmg` | `StandIn-macOS-update.zip` |
+| Linux x64 | `StandIn-Linux-<version>.AppImage` | `StandIn-Linux-update.AppImage` |
+
+Installers carry the version in their file name. Update files keep fixed names because installed apps look them up by name; renaming them would stop older installs from updating. The website's download buttons find the versioned installers through the GitHub releases API.
 
 The app reads the latest stable release and downloads the matching asset only when its expected size and SHA-256 digest are available. The platform helper waits for the old process to exit, moves the old package aside, launches the replacement, and waits for the dashboard’s readiness marker. It removes the old package on success and attempts to restore it if startup fails. The app’s profile is stored outside the install location.
 

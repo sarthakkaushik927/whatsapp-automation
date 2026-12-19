@@ -30,3 +30,12 @@ describe('Desktop release selection', () => {
       '0.1.9', 'win32')).toThrow('verified package');
   });
 });
+
+describe('Update file names', () => {
+  it('keeps fixed update names so installed apps can find them', async () => {
+    const { updateAssets } = await import('../../src/main/release.ts');
+    expect(updateAssets).toEqual({
+      win32: 'StandIn-Windows-update.zip', darwin: 'StandIn-macOS-update.zip', linux: 'StandIn-Linux-update.AppImage',
+    });
+  });
+});

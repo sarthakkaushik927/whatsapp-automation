@@ -5,7 +5,7 @@ const releaseBase = 'https://github.com/sarthakkaushik927/whatsapp-automation/re
 export const updateAssets = {
   win32: 'StandIn-Windows-update.zip',
   darwin: 'StandIn-macOS-update.zip',
-  linux: 'StandIn-Linux.AppImage',
+  linux: 'StandIn-Linux-update.AppImage',
 };
 
 export interface ReleaseUpdate {

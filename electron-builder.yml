@@ -22,7 +22,7 @@ win:
   target:
     - target: nsis
       arch: [x64]
-  artifactName: StandIn-Setup.exe
+  artifactName: StandIn-Setup-${version}.exe
 nsis:
   oneClick: true
   perMachine: false
@@ -35,10 +35,10 @@ mac:
   category: public.app-category.productivity
   identity: "-"
   x64ArchFiles: "**/*"
-  artifactName: StandIn-macOS.${ext}
+  artifactName: StandIn-macOS-${version}.${ext}
 linux:
   target:
     - target: AppImage
       arch: [x64]
   category: Utility
-  artifactName: StandIn-Linux.AppImage
+  artifactName: StandIn-Linux-${version}.AppImage

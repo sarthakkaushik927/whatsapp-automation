@@ -68,16 +68,20 @@ jobs:
         run: tar.exe -a -cf release/StandIn-Windows-update.zip -C release/win-unpacked .
       - name: Name macOS update archive
         if: runner.os == 'macOS'
-        run: mv release/StandIn-macOS.zip release/StandIn-macOS-update.zip
+        run: mv release/StandIn-macOS-*.zip release/StandIn-macOS-update.zip
+      # The in-app updater looks for a fixed name; the installer keeps its version in the name.
+      - name: Name Linux update file
+        if: runner.os == 'Linux'
+        run: cp release/StandIn-Linux-*.AppImage release/StandIn-Linux-update.AppImage
       - uses: actions/upload-artifact@v7
         with:
           name: standin-${{ matrix.artifact }}
           path: |
-            release/StandIn-Setup.exe
+            release/StandIn-Setup-*.exe
             release/StandIn-Windows-update.zip
-            release/StandIn-macOS.dmg
+            release/StandIn-macOS-*.dmg
             release/StandIn-macOS-update.zip
-            release/StandIn-Linux.AppImage
+            release/StandIn-Linux-*.AppImage
           if-no-files-found: error
           retention-days: 1
           compression-level: 0
@@ -114,7 +118,9 @@ jobs:
             exit 0
           fi
           tag="v$VERSION"
-          assets=(StandIn-Setup.exe StandIn-Windows-update.zip StandIn-macOS.dmg StandIn-macOS-update.zip StandIn-Linux.AppImage)
+          # Installers carry the version; update files keep fixed names for the in-app updater.
+          assets=("StandIn-Setup-$VERSION.exe" "StandIn-macOS-$VERSION.dmg" "StandIn-Linux-$VERSION.AppImage"
+            StandIn-Windows-update.zip StandIn-macOS-update.zip StandIn-Linux-update.AppImage)
           for asset in "${assets[@]}"; do
             test -s "packages/$asset"
           done
