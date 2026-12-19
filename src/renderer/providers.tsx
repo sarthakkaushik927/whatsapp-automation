@@ -78,6 +78,12 @@ function ProviderEditor({ provider, state, run, busy }: { provider: ProviderConf
         }, 'Model selection saved.')}>Save model selection</button>
         <button className="button" disabled={busy || !selected.length} onClick={() => setSelection([])}>Clear selection</button>
       </div>
+      <div className="border-t border-line pt-4">
+        <Toggle label="When the selected models are rate-limited, use other available models" checked={state.settings.fallbackModels}
+          disabled={busy} onChange={fallbackModels => void run(() => api.updateSettings({ fallbackModels }), 'Settings saved.')} />
+        <p className="muted mt-1">Stand-In always tries your selected models first. With this on, a rate limit on all of them
+          switches to another chat model from {provider.name} instead of skipping the reply.</p>
+      </div>
     </Card>
   </div>;
 }

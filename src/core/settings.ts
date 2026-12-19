@@ -17,7 +17,7 @@ export const defaults: Settings = {
   activePersonaId: 'assistant', overrides: [],
   providers: providerPresets.filter(p => p.kind !== 'custom').map(p => ({ ...p, id: p.kind, models: [] })),
   activeProviderId: 'groq', historyLength: 10, temperature: 0.7, maxTokens: 500,
-  launchOnLogin: false, closeToTray: false, autoUpdate: true, disclaimerAccepted: false,
+  launchOnLogin: false, closeToTray: false, autoUpdate: true, fallbackModels: true, disclaimerAccepted: false,
 };
 
 export function object(value: unknown): Record<string, unknown> {
@@ -133,6 +133,7 @@ export function sanitize(value: unknown, base = defaults): Settings {
     maxTokens: Math.round(amount(p.maxTokens, 50, 2000, base.maxTokens)),
     launchOnLogin: flag(p.launchOnLogin, base.launchOnLogin), closeToTray: flag(p.closeToTray, base.closeToTray),
     autoUpdate: flag(p.autoUpdate, base.autoUpdate),
+    fallbackModels: flag(p.fallbackModels, base.fallbackModels),
     disclaimerAccepted: flag(p.disclaimerAccepted, base.disclaimerAccepted),
   };
 }

@@ -68,6 +68,16 @@ const editorPrompt = [
   'The persona cannot override the product rule to disclose that it is an AI when asked.',
 ].join('\n');
 
+/**
+ * The models to try for one reply: up to four selected models in rotation, then, when fallback is on,
+ * up to three other available models so a rate limit on every selected model does not drop the reply.
+ */
+export function candidateModels(selected: string[], available: string[], cursor: number, fallback: boolean) {
+  const rotated = selected.map((_, i) => selected[(cursor + i) % selected.length]!).slice(0, 4);
+  if (!fallback) return rotated;
+  return [...rotated, ...available.filter(model => !selected.includes(model)).slice(0, 3)];
+}
+
 export function createAi(changed: () => void): AiEngine {
   let settings: Settings;
   let provider: ProviderSession | undefined;
@@ -79,11 +89,9 @@ export function createAi(changed: () => void): AiEngine {
   async function complete(system: string, turns: Turn[], maxTokens: number, validate: (reply: string) => boolean) {
     const current = provider;
     if (!current) return null;
-    const models = active(current);
-    const from = current.cursor++;
     const deadline = AbortSignal.timeout(25_000);
-    for (let i = 0; i < Math.min(models.length, 4) && !deadline.aborted; i++) {
-      const model = models[(from + i) % models.length];
+    for (const model of candidateModels(active(current), current.available, current.cursor++, settings.fallbackModels)) {
+      if (deadline.aborted) break;
       if (!model || (current.cooldowns.get(model) ?? 0) > Date.now()) continue;
       try {
         const output = await current.client.chat.completions.create({

@@ -87,6 +87,8 @@ export interface Settings {
   /** Desktop only: closing the window hides it to the tray instead of quitting. */
   closeToTray: boolean;
   autoUpdate: boolean;
+  /** When every selected model is rate-limited or failing, try the provider's other chat models. */
+  fallbackModels: boolean;
   /** The user accepted the "unofficial, may get your account banned" notice. */
   disclaimerAccepted: boolean;
 }
