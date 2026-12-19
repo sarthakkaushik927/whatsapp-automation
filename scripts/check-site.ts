@@ -11,9 +11,13 @@ assert(html.includes('name="description"'), 'The page should provide a search de
 assert(html.includes('WhatsApp auto-reply for personal accounts'), 'The primary heading should describe the intended account type.');
 const schema = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1];
 assert(schema && JSON.parse(schema).offers.price === '0', 'The app price should be described as free.');
-for (const release of ['StandIn-Setup.exe', 'StandIn-macOS.dmg', 'StandIn-Linux.AppImage']) {
-  assert(html.includes('data-installer="' + release + '"'), 'Missing installer link: ' + release);
+for (const platform of ['windows', 'macos', 'linux']) {
+  assert(html.includes('data-platform="' + platform + '" href="https://github.com/sarthakkaushik927/whatsapp-automation/releases/latest"'),
+    'Missing download card for ' + platform);
 }
+const script = await readFile('site/downloads.js', 'utf8');
+for (const pattern of ['StandIn-Setup-', 'StandIn-macOS-', 'StandIn-Linux-']) assert(script.includes(pattern), 'downloads.js must match ' + pattern);
+assert(html.includes('https://api.github.com'), 'The page CSP must allow the GitHub releases API.');
 const assets = [...html.matchAll(/(?:src|href)="([^":#]+\.(?:css|png|js))"/g)].map(match => match[1] ?? '');
 await Promise.all(['.nojekyll', ...assets].map(asset => access(join('site', asset))));
 await access(join('site', 'llms.txt'));

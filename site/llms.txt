@@ -23,9 +23,7 @@ Key facts:
 
 ## Downloads
 
-- [Windows x64 installer](https://github.com/sarthakkaushik927/whatsapp-automation/releases/latest/download/StandIn-Setup.exe)
-- [macOS universal DMG](https://github.com/sarthakkaushik927/whatsapp-automation/releases/latest/download/StandIn-macOS.dmg)
-- [Linux x64 AppImage](https://github.com/sarthakkaushik927/whatsapp-automation/releases/latest/download/StandIn-Linux.AppImage)
+- [Latest release](https://github.com/sarthakkaushik927/whatsapp-automation/releases/latest): StandIn-Setup-<version>.exe (Windows x64), StandIn-macOS-<version>.dmg (macOS universal), StandIn-Linux-<version>.AppImage (Linux x64)
 
 ## Optional
 

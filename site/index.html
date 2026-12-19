@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
   <meta name="google-site-verification" content="bsX9Lg98uonO3bq3A7HdkIy68Ns17zweZtg3m3u8aqM">
   <meta name="theme-color" content="#15803d">
   <title>WhatsApp Auto-Reply for Personal Accounts | Stand-In</title>
@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" href="icon.png">
   <link rel="stylesheet" href="styles.css">
   <link rel="alternate" type="text/plain" title="llms.txt" href="llms.txt">
-  <script defer src="downloads.js"></script>
+  <script type="module" src="downloads.js"></script>
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Stand-In">
   <meta property="og:title" content="WhatsApp Auto-Reply for Personal Accounts | Stand-In">
@@ -165,16 +165,17 @@
   <section class="section download" id="download" aria-labelledby="download-title">
     <div class="wrap">
       <h2 id="download-title">Download</h2>
+      <p class="fact" data-version></p>
       <p class="lead">Each build is made by GitHub Actions from the public source. The installers are not code-signed; the <a href="docs/#install">install guide</a> shows how to open them.</p>
       <div class="platforms">
-        <a class="platform" data-platform="windows" data-installer="StandIn-Setup.exe" href="https://github.com/sarthakkaushik927/whatsapp-automation/releases/latest/download/StandIn-Setup.exe">
-          <strong>Windows</strong><span>Windows 10 and 11, x64</span><span><code>StandIn-Setup.exe</code></span>
+        <a class="platform" data-platform="windows" href="https://github.com/sarthakkaushik927/whatsapp-automation/releases/latest">
+          <strong>Windows</strong><span>Windows 10 and 11, x64</span><span><code data-file>StandIn-Setup-&lt;version&gt;.exe</code></span>
         </a>
-        <a class="platform" data-platform="macos" data-installer="StandIn-macOS.dmg" href="https://github.com/sarthakkaushik927/whatsapp-automation/releases/latest/download/StandIn-macOS.dmg">
-          <strong>macOS</strong><span>Apple silicon and Intel</span><span><code>StandIn-macOS.dmg</code></span>
+        <a class="platform" data-platform="macos" href="https://github.com/sarthakkaushik927/whatsapp-automation/releases/latest">
+          <strong>macOS</strong><span>Apple silicon and Intel</span><span><code data-file>StandIn-macOS-&lt;version&gt;.dmg</code></span>
         </a>
-        <a class="platform" data-platform="linux" data-installer="StandIn-Linux.AppImage" href="https://github.com/sarthakkaushik927/whatsapp-automation/releases/latest/download/StandIn-Linux.AppImage">
-          <strong>Linux</strong><span>x64 AppImage</span><span><code>StandIn-Linux.AppImage</code></span>
+        <a class="platform" data-platform="linux" href="https://github.com/sarthakkaushik927/whatsapp-automation/releases/latest">
+          <strong>Linux</strong><span>x64 AppImage</span><span><code data-file>StandIn-Linux-&lt;version&gt;.AppImage</code></span>
         </a>
       </div>
     </div>
