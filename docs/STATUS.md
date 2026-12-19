@@ -10,11 +10,12 @@ Last updated: 2026-12-19.
 - Website: `scripts/check-site.ts` passes; pages render in Chrome at 1440 and 390 px with no console or HTTP errors and no horizontal overflow.
 - New logo renders in the dashboard header; the window, taskbar, tray and installer use `assets/icon.ico` / `assets/icon.png`.
 
-## CI release (v0.1.5, commit 4bef8af)
+## CI release (v0.1.6, commit eddfdf8)
 
-- All three shards passed lint, typecheck, 27 unit tests, 9 Playwright specs, packaging and the bundle check: Windows x64 NSIS, macOS universal DMG, Linux x64 AppImage. The matrix is fail-fast.
-- v0.1.5 is the only release; the `releases/latest/download/` links serve it.
-- Since v0.1.2: staged updates are deleted with `original-fs` (Electron's fs cannot remove `app.asar`, verified in real Electron), a clearer number form, and the reorganized dashboard (setup checklist, grouped sidebar, tabbed reply rules, toast messages).
+- All three shards passed lint, typecheck, 35 unit tests, 10 Playwright specs, packaging and the bundle check (fail-fast matrix). v0.1.6 is the only release.
+- Fixed from a real user run of v0.1.5 on Windows: (1) WhatsApp failed to start after an update because loading the saved session exceeded the 12 s protocol timeout; limits raised, real error shown, automatic retries that re-detect the browser. (2) The in-app update never installed and the app did not restart: the PowerShell helper was killed when Electron exited. Reproduced in isolation and fixed by launching it through `cmd start`; covered by a Playwright test.
+- New: fall back to other models when the selected ones are rate-limited (setting, on by default).
+- Not yet verified live: an in-app update from v0.1.6 to a later version, and a saved-session start after that update.
 
 ## Not verified (needs a real device or account)
 
