@@ -129,10 +129,14 @@ async function handoff(platform: Platform, plan: InstallPlan, assetsDir: string)
     const config = join(plan.stage, 'update.json');
     await writeJson(config, plan);
     env.STANDIN_UPDATE_PLAN = config;
-    const script = await readFile(join(assetsDir, 'windows.ps1'), 'utf8');
-    const command = Buffer.from(script, 'utf16le').toString('base64');
-    child = spawn(join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe'),
-      ['-NoProfile', '-NonInteractive', '-EncodedCommand', command], output);
+    const script = join(plan.stage, 'update.ps1');
+    await copyFile(join(assetsDir, 'windows.ps1'), script);
+    const system = join(process.env.SystemRoot || 'C:\\Windows', 'System32');
+    // A PowerShell child spawned directly is killed when Electron exits, before it can swap the app.
+    // `start` launches it outside Stand-In's process tree so it survives the quit.
+    child = spawn(join(system, 'cmd.exe'), ['/d', '/c', 'start', '""', '/b',
+      join(system, 'WindowsPowerShell', 'v1.0', 'powershell.exe'),
+      '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', script], output);
   } else {
     child = spawn('/bin/sh', [join(assetsDir, 'unix.sh'), String(plan.pid), plan.current, plan.stage, plan.entry,
       plan.health, plan.receipt, plan.version], output);
