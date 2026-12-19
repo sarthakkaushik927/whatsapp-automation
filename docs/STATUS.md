@@ -10,10 +10,11 @@ Last updated: 2026-12-19.
 - Website: `scripts/check-site.ts` passes; pages render in Chrome at 1440 and 390 px with no console or HTTP errors and no horizontal overflow.
 - New logo renders in the dashboard header; the window, taskbar, tray and installer use `assets/icon.ico` / `assets/icon.png`.
 
-## Failed and fixed (awaiting the next CI run)
+## CI release (run 50484891631, commit 668adcc)
 
-- macOS and Linux shards failed in Playwright: Electron 45 downloads its binary lazily and parallel workers raced it (`ETXTBSY`, "Process failed to launch"). CI now downloads it in its own step.
-- Linux key-saving tests failed because the runner has no usable keyring and the app correctly refuses unencrypted storage. Unpackaged test runs may now opt in with `STANDIN_TEST_PLAIN_KEYRING=1`; packaged apps still refuse.
+- All three shards passed lint, typecheck, unit tests, Playwright (8 specs), packaging and the bundle check: Windows x64 NSIS, macOS universal DMG, Linux x64 AppImage.
+- Published release v0.1.2 as the only release. The `releases/latest/download/` links for all three installers return 200.
+- The earlier macOS/Linux failures (lazy Electron download race, no keyring on the Linux runner) are fixed.
 
 ## Not verified (needs a real device or account)
 
