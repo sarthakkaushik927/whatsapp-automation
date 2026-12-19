@@ -112,9 +112,12 @@ async function syncPreferences() {
 
 async function start() {
   const directory = app.getPath('userData');
+  // Headless Linux CI has no keyring. Only unpackaged test runs may opt in to Electron's basic backend;
+  // a packaged app always refuses to store keys without real OS encryption.
+  const plainKeyringForTests = !app.isPackaged && process.env.STANDIN_TEST_MODE === '1' && process.env.STANDIN_TEST_PLAIN_KEYRING === '1';
   const secrets = fileSecretStore(join(directory, 'keys.json'), async value => {
-    if (!await safeStorage.isAsyncEncryptionAvailable() ||
-        (process.platform === 'linux' && safeStorage.getSelectedStorageBackend() === 'basic_text')) {
+    if (!await safeStorage.isAsyncEncryptionAvailable() || (process.platform === 'linux' && !plainKeyringForTests &&
+        safeStorage.getSelectedStorageBackend() === 'basic_text')) {
       throw new Error('The OS credential store is unavailable. Unlock it before saving a provider key.');
     }
     return (await safeStorage.encryptStringAsync(value)).toString('base64');

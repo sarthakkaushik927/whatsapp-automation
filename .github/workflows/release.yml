@@ -42,6 +42,9 @@ jobs:
           node-version: '24'
       - run: corepack enable
       - run: corepack pnpm install --frozen-lockfile
+      # Electron downloads its binary lazily; fetch it once so parallel test workers don't race it.
+      - name: Download Electron binary
+        run: node node_modules/electron/install.js
       - id: version
         run: node scripts/release-version.ts
       - run: corepack pnpm test:ci
@@ -51,11 +54,9 @@ jobs:
       - name: Desktop Playwright smoke tests on Linux
         if: runner.os == 'Linux'
         env:
-          XDG_CURRENT_DESKTOP: GNOME
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y gnome-keyring
-          dbus-run-session -- bash -c 'printf "stand-in-ci" | gnome-keyring-daemon --unlock && xvfb-run -a corepack pnpm exec playwright test test/ui'
+          # The runner has no keyring; unpackaged test runs may use Electron's basic backend.
+          STANDIN_TEST_PLAIN_KEYRING: '1'
+        run: xvfb-run -a corepack pnpm exec playwright test test/ui
       - run: corepack pnpm exec electron-builder ${{ matrix.target }} --publish never
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
