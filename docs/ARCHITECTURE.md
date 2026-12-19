@@ -2,52 +2,29 @@
 
 ```mermaid
 flowchart LR
-  subgraph Renderer [Renderer: React + Tailwind]
-    UI[Dashboard] --> Client[api client]
-  end
-  Client -- desktop: preload bridge --> IPC[ipcMain standin:rpc]
-  Client -- server: HTTPS + admin key --> HTTP[POST /api/rpc/:method]
-  IPC --> Bot
+  Dashboard[React dashboard] --> IPC[Typed Electron preload]
+  Dashboard --> HTTP[Authenticated HTTP RPC and SSE]
+  IPC --> Bot[Shared bot core]
   HTTP --> Bot
-  subgraph Core [src/core]
-    Bot[createBot: StandInApi] --> Handler[message handler + rules]
-    Handler --> AI[AI engine: personas, honesty rule, provider rotation]
-    Handler --> WA[WhatsApp manager: whatsapp-web.js + Chrome]
-    AI --> Providers[(Groq / OpenAI / OpenRouter / Ollama / LM Studio)]
-  end
-  WA --> Chrome[[Chrome / Edge / Chromium or downloaded Chrome for Testing]]
+  IPC --> Update[Desktop GitHub release updater]
+  Bot --> WA[WhatsApp client and managed Chrome]
+  Bot --> Rules[Reply rules and draft queue]
+  Rules --> AI[Persona, fixed disclosure and model rotation]
+  Bot --> Storage[Disk or Postgres storage]
+  AI --> Providers[OpenAI-compatible providers]
 ```
 
-## Folders
-
-| Path | What it holds |
+| Path | Responsibility |
 | --- | --- |
-| `src/shared` | Types and the `StandInApi` contract shared by every target. No Node or DOM imports. |
-| `src/core` | The bot: settings sanitising, personas, AI engine, reply rules, WhatsApp lifecycle, browser detection/download, process-tree kill. `ports.ts` lists what hosts must provide. |
-| `src/main` | Electron main process: window, tray, single instance, login item, IPC, safeStorage secrets, JSON storage in userData, bounded quit. |
-| `src/preload` | `contextBridge` exposing `window.standin` (`StandInBridge`). |
-| `src/server` | Server mode for Docker: Express, admin-key login cookie, the same API over HTTP plus Server-Sent Events, optional Postgres storage. |
-| `src/renderer` | The dashboard (React TSX + Tailwind), built by Vite. Uses the preload bridge or HTTP. |
-| `personas/` | Built-in personas (JSON). `personas/local/` is gitignored for your own. |
-| `scripts/` | Build (esbuild) and checks, run with Node 24's built-in TypeScript support. |
-| `site/` | GitHub Pages landing page. |
-| `test/` | Vitest unit tests (`test/unit`) and Playwright Electron tests (`test/ui`). |
+| `src/shared` | API contract, state types and callable method validation |
+| `src/core` | Settings, personas, reply decisions, AI, draft queue, WhatsApp and browser lifecycle |
+| `src/main` | Electron window, tray, startup preferences, encrypted credentials and desktop updates |
+| `src/preload` | The context-isolated dashboard bridge |
+| `src/server` | Dashboard and cookies over HTTP, SSE, and Postgres persistence |
+| `src/renderer` | One React dashboard for Electron and browsers |
+| `assets/update` | Helpers that swap installed packages after Electron exits |
+| `test` | Vitest coverage and Playwright smoke tests |
 
-## Reply flow
+The core evaluates the global switch, self-chat setting, private lists, group settings, per-chat overrides and quiet hours. It checks for a direct AI identity question before requesting a model reply, and limits memory, concurrent replies per chat and provider retries. Automatic replies recheck rules before sending. Drafts wait for explicit approval.
 
-1. whatsapp-web.js emits a message. Self-chat messages carrying the invisible bot marker are ignored.
-2. Rules decide: bot enabled, private reply mode (everyone/allowlist/blocklist), group mode and trigger,
-   per-chat override (`reply`, persona, send mode, extra rules), quiet hours.
-3. The AI engine builds the prompt: persona, chat context, per-chat rules, then the fixed honesty rule last.
-   Providers rotate across models with cooldowns on 429/5xx. A refusal-sounding reply is retried on another
-   model, except when the sender asked whether they talk to an AI.
-4. Send mode `draft` (globally, per chat or during quiet hours) queues the reply for approval in the dashboard.
-   Otherwise the bot waits the configured delay (showing "typing…") and replies.
-
-## Storage
-
-| Mode | Settings, drafts | API keys | WhatsApp session |
-| --- | --- | --- | --- |
-| Desktop | JSON in Electron `userData` | `safeStorage`-encrypted JSON in `userData` | LocalAuth in `userData` |
-| Server (default) | JSON in `DATA_DIR` | env vars (`GROQ_API_KEY`, …) or file in `DATA_DIR` | LocalAuth in `DATA_DIR` |
-| Server + `DATABASE_URL` | Postgres | env vars or Postgres | RemoteAuth chunks in Postgres |
+Desktop stores JSON and local WhatsApp auth in Electron’s data directory and uses safeStorage for provider keys. Server stores files in `DATA_DIR` by default. With Postgres, settings and drafts are JSONB, and the RemoteAuth backup transfers in chunks. Personal personas remain in the data directory in both modes. Settings writes and draft mutations are serialized by the bot.

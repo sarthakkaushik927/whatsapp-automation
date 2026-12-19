@@ -1,36 +1,17 @@
-# CI and release pipeline
+# CI and releases
 
-Workflows: `.github/workflows/release.yml` (build and release) and `.github/workflows/pages.yml` (website).
+- [Build and release](../.github/workflows/release.yml) verifies, packages and checks Windows x64 NSIS, macOS universal DMG and Linux x64 AppImage. It also produces an update archive for Windows and macOS.
+- The workflow versions the package using the base major, minor and patch plus the workflow run number. After the matrix succeeds, the publish job confirms it is still building the head of `main`, uploads the assets to a draft, marks the release latest, then deletes every earlier release and its tag and deletes the run's temporary artifacts. Exactly one release exists at a time. Pull requests run checks and package without publishing.
+- [Server smoke test](../.github/workflows/server.yml) builds the Docker image, serves the dashboard and exercises sign-in and authenticated RPC.
+- [Stand-In website](https://sarthakkaushik927.github.io/whatsapp-automation/) is deployed from `site/` by the [Pages workflow](../.github/workflows/pages.yml) on every push to `main` that changes the site. It validates the assets and metadata first. Pages uses the "GitHub Actions" source.
+- Pushes to `stand-in/verification` can run packaging, Docker and site checks without publishing desktop releases.
 
-```mermaid
-flowchart TD
-    Push[Push to main or PR] --> Win[Windows x64 NSIS]
-    Push --> Mac[macOS universal DMG]
-    Push --> Linux[Linux x64 AppImage]
-    Win --> Publish[Publish latest release on main]
-    Mac --> Publish
-    Linux --> Publish
-    Publish --> Cleanup[Delete earlier CI releases, tags and this run's artifacts]
-    Push --> Pages[Pages workflow: deploy site/ on main]
-```
+| Platform | Installer | Update asset |
+| --- | --- | --- |
+| Windows x64 | `StandIn-Setup.exe` | `StandIn-Windows-update.zip` |
+| macOS universal | `StandIn-macOS.dmg` | `StandIn-macOS-update.zip` |
+| Linux x64 | `StandIn-Linux.AppImage` | Same AppImage |
 
-Each shard runs `corepack pnpm install --frozen-lockfile`, then `corepack pnpm test:ci` (Oxlint, tsc, Vitest,
-build, wiring check), packages with electron-builder, and runs `scripts/check-bundle.ts` on the package.
+The app reads the latest stable release and downloads the matching asset only when its expected size and SHA-256 digest are available. The platform helper waits for the old process to exit, moves the old package aside, launches the replacement, and waits for the dashboard’s readiness marker. It removes the old package on success and attempts to restore it if startup fails. The app’s profile is stored outside the install location.
 
-| Platform | Asset (stable name) |
-| --- | --- |
-| Windows x64 | `StandIn-Setup.exe` |
-| macOS universal | `StandIn-macOS.dmg` |
-| Linux x64 | `StandIn-Linux.AppImage` |
-
-Download links always use `https://github.com/sarthakkaushik927/whatsapp-automation/releases/latest/download/<asset>`.
-
-All three shards must pass before publishing. The publish job checks that its commit is still the head of
-`main`, creates a draft release with the three assets, marks it latest, deletes earlier `-ci.` releases and
-their tags, and deletes this run's artifacts. Pull requests build and test without publishing. Packages are
-unsigned.
-
-## Lessons carried over from Tele2Drive
-
-- pnpm 12 fails when a dependency build script is neither allowed nor denied: list each in `allowBuilds`.
-- The macOS universal build needs `mac.x64ArchFiles` for files that are identical in both architectures.
+Workflows use the current major versions of the official actions (checkout v7, setup-node v7, upload-artifact v7, download-artifact v8, configure-pages v6, upload-pages-artifact v5, deploy-pages v5).

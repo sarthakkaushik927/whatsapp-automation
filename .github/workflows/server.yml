@@ -1,0 +1,33 @@
+name: Server container smoke test
+
+on:
+  push:
+    branches: [main, 'stand-in/verification']
+    paths: ['Dockerfile', '.dockerignore', 'src/**', 'scripts/build.ts', 'vite.config.ts', 'personas/**', 'package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', '.github/workflows/server.yml']
+  pull_request:
+    paths: ['Dockerfile', '.dockerignore', 'src/**', 'scripts/build.ts', 'vite.config.ts', 'personas/**', 'package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', '.github/workflows/server.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build --tag stand-in:ci .
+      - name: Start and exercise server mode
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run -d --name stand-in -p 127.0.0.1:3000:3000 -e DISABLE_WHATSAPP=true -e ADMIN_KEY=ci-smoke stand-in:ci
+          base=http://127.0.0.1:3000
+          for attempt in {1..30}; do
+            if curl -fsS "$base/health"; then break; fi
+            sleep 1
+          done
+          curl -fsS "$base/" | grep -F 'Stand-In'
+          curl -fsS -c /tmp/standin-cookie "$base/api/login" -H 'Content-Type: application/json' -H 'X-StandIn-Request: 1' -d '{"key":"ci-smoke"}'
+          curl -fsS -b /tmp/standin-cookie "$base/api/rpc/getState" -H 'Content-Type: application/json' -H 'X-StandIn-Request: 1' -d '[]' | jq -e '.result.app.mode == "server"'
+      - if: always()
+        run: docker logs stand-in

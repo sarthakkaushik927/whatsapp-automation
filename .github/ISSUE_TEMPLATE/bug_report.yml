@@ -1,0 +1,23 @@
+name: Report a bug
+description: Report a reproducible issue in the desktop app or server.
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Stand-In version and operating system
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Mode
+      options: [Desktop, Local server, Docker]
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps and observed behaviour
+      description: Remove API keys, account numbers, QR codes, session files and private messages.
+    validations:
+      required: true

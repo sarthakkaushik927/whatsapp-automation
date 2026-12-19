@@ -1,0 +1,134 @@
+name: Build and release
+
+on:
+  push:
+    branches: [main, 'stand-in/verification']
+    paths-ignore: ['site/**', 'docs/**', '*.md']
+  pull_request:
+    paths-ignore: ['site/**', 'docs/**', '*.md']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stand-in-release-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: --win --x64
+            artifact: windows
+            asar: release/win-unpacked/resources/app.asar
+          - os: macos-latest
+            target: --mac --universal
+            artifact: macos
+            asar: release/mac-universal/Stand-In.app/Contents/Resources/app.asar
+          - os: ubuntu-latest
+            target: --linux --x64
+            artifact: linux
+            asar: release/linux-unpacked/resources/app.asar
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - run: corepack enable
+      - run: corepack pnpm install --frozen-lockfile
+      - id: version
+        run: node scripts/release-version.ts
+      - run: corepack pnpm test:ci
+      - name: Desktop Playwright smoke tests
+        if: runner.os != 'Linux'
+        run: corepack pnpm exec playwright test test/ui
+      - name: Desktop Playwright smoke tests on Linux
+        if: runner.os == 'Linux'
+        env:
+          XDG_CURRENT_DESKTOP: GNOME
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gnome-keyring
+          dbus-run-session -- bash -c 'printf "stand-in-ci" | gnome-keyring-daemon --unlock && xvfb-run -a corepack pnpm exec playwright test test/ui'
+      - run: corepack pnpm exec electron-builder ${{ matrix.target }} --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - run: node scripts/check-bundle.ts '${{ matrix.asar }}'
+      - name: Create Windows update archive
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: tar.exe -a -cf release/StandIn-Windows-update.zip -C release/win-unpacked .
+      - name: Name macOS update archive
+        if: runner.os == 'macOS'
+        run: mv release/StandIn-macOS.zip release/StandIn-macOS-update.zip
+      - uses: actions/upload-artifact@v7
+        with:
+          name: standin-${{ matrix.artifact }}
+          path: |
+            release/StandIn-Setup.exe
+            release/StandIn-Windows-update.zip
+            release/StandIn-macOS.dmg
+            release/StandIn-macOS-update.zip
+            release/StandIn-Linux.AppImage
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+
+  publish:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - id: version
+        run: node scripts/release-version.ts
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: standin-*
+          path: packages
+          merge-multiple: true
+      - name: Publish the latest successful main build
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          if [[ "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')" != "$GITHUB_SHA" ]]; then
+            echo "A newer commit is already on main."
+            exit 0
+          fi
+          tag="v$VERSION"
+          assets=(StandIn-Setup.exe StandIn-Windows-update.zip StandIn-macOS.dmg StandIn-macOS-update.zip StandIn-Linux.AppImage)
+          for asset in "${assets[@]}"; do
+            test -s "packages/$asset"
+          done
+          if gh release view "$tag" --json isDraft --jq '.isDraft' >/tmp/standin-draft; then
+            if [[ "$(cat /tmp/standin-draft)" != 'true' ]]; then exit 0; fi
+            gh release delete "$tag" --yes
+          fi
+          gh release create "$tag" --target "$GITHUB_SHA" --draft --title "Stand-In $VERSION" --generate-notes packages/*
+          gh release edit "$tag" --draft=false --latest
+          # Keep exactly one release: delete every earlier build and its tag.
+          while IFS= read -r old; do
+            if [[ -n "$old" && "$old" != "$tag" ]]; then
+              gh release delete "$old" --cleanup-tag --yes
+            fi
+          done < <(gh release list --limit 100 --json tagName --jq '.[].tagName')
+          # The packages now live on the release; drop this run's temporary artifacts.
+          while IFS= read -r artifact; do
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact"
+          done < <(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '.artifacts[].id')
