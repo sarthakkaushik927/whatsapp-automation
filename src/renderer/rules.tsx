@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
+import { numberHint } from './numbers.ts';
 import type { AppState, ChatOverride, GroupEntry, NumberEntry, Settings } from '../shared/types.ts';
 import { api } from './client.ts';
 import { Card, Field, Select, Toggle } from './ui.tsx';
@@ -16,6 +17,7 @@ function NumberList({ title, entries, busy, save }: {
 }) {
   const [number, setNumber] = useState('');
   const [label, setLabel] = useState('');
+  const hintId = useId();
   return <Card title={title}>
     <form className="space-y-3" onSubmit={event => {
       event.preventDefault();
@@ -25,10 +27,11 @@ function NumberList({ title, entries, busy, save }: {
       setNumber(''); setLabel('');
     }}>
       <div className="grid-pair">
-        <Field label="Phone number"><input type="tel" inputMode="tel" required value={number}
-          onChange={event => setNumber(event.target.value)} placeholder="+ country code and number" /></Field>
-        <Field label="Contact label"><input value={label} onChange={event => setLabel(event.target.value)} /></Field>
+        <Field label="Phone number with country code"><input type="tel" inputMode="tel" required value={number}
+          onChange={event => setNumber(event.target.value)} placeholder="e.g. 91 98765 43210" aria-describedby={hintId} /></Field>
+        <Field label="Name (optional)"><input value={label} onChange={event => setLabel(event.target.value)} placeholder="e.g. Mom" /></Field>
       </div>
+      <p id={hintId} className="text-sm text-muted">{numberHint(number, label)}</p>
       <button className="button" disabled={busy || !/^\d{7,15}$/.test(number.replace(/\D/g, ''))}>Save number</button>
     </form>
     <ul className="divider-list">{entries.map(entry => <li key={entry.number} className="flex items-center justify-between gap-2 py-2">
