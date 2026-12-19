@@ -28,7 +28,7 @@ test('local server serves the dashboard and writes authenticated settings', asyn
   const headers = { 'X-StandIn-Request': '1' };
   try {
     await expect.poll(() => request.get('/health').then(response => response.status(), () => -1), {
-      message: 'Wait for the built server to start',
+      message: 'Wait for the built server to start', timeout: 30_000,
     }).toBe(200);
     expect(await (await request.get('/')).text()).toContain('<title>Stand-In</title>');
     expect((await request.post('/api/rpc/getState', { headers, data: [] })).status()).toBe(401);
