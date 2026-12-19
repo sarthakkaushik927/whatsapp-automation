@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+@theme {
+  --color-canvas: #f3f8f2;
+  --color-side: #fff;
+  --color-panel: #fff;
+  --color-raised: #edf6ee;
+  --color-line: #ccd9ce;
+  --color-copy: #162b20;
+  --color-muted: #495e50;
+  --color-accent: #126342;
+  --color-alert: #9d262d;
+  --font-sans: "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Cascadia Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  :root { color-scheme: light; }
+  body { @apply bg-canvas text-copy text-sm antialiased; min-width: 320px; }
+  h1 { @apply text-3xl font-semibold tracking-tight sm:text-4xl; }
+  h2 { @apply text-lg font-semibold tracking-tight; }
+  h3 { @apply text-sm font-semibold; }
+  label { @apply font-medium; }
+  small { @apply text-muted; }
+  input:not([type=checkbox]), textarea, select {
+    @apply min-h-10 w-full rounded border border-line bg-white px-3 py-2 text-copy placeholder:text-muted;
+  }
+  input[type=checkbox] { @apply h-4 w-4 shrink-0 accent-accent; }
+  textarea { @apply min-h-24 resize-y; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-accent; }
+}
+
+@layer components {
+  .card { @apply min-w-0 rounded-md border border-line bg-panel p-5 sm:p-6; }
+  .button {
+    @apply inline-flex min-h-9 items-center justify-center rounded border border-line bg-white px-3.5 py-1.5
+      text-sm font-semibold text-copy transition-colors hover:border-accent hover:bg-raised disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .primary { @apply border-accent bg-accent text-white hover:border-[#0a4b30] hover:bg-[#0a4b30]; }
+  .danger { @apply text-alert; }
+  .field { @apply grid gap-1.5; }
+  .muted { @apply text-muted; }
+  .tag { @apply rounded border border-line bg-canvas px-2.5 py-1 text-xs text-muted; }
+  .cluster { @apply flex flex-wrap items-center gap-2.5; }
+  .grid-pair { @apply grid gap-4 md:grid-cols-2; }
+  .divider-list > * + * { @apply border-t border-line; }
+  .brand-mark { @apply h-9 w-9 shrink-0; }
+}

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#16a34a"/>
+      <stop offset="1" stop-color="#0f766e"/>
+    </linearGradient>
+  </defs>
+  <!-- Stand-In mark: a back bubble (the owner) and a front bubble that answers in their place. -->
+  <rect x="32" y="32" width="960" height="960" rx="216" fill="url(#bg)"/>
+  <path d="M232 214h368a96 96 0 0 1 96 96v176a96 96 0 0 1-96 96H392l-112 92v-92h-48a96 96 0 0 1-96-96V310a96 96 0 0 1 96-96z"
+        fill="#ffffff" fill-opacity="0.32"/>
+  <path d="M424 400h368a96 96 0 0 1 96 96v176a96 96 0 0 1-96 96h-48v92l-112-92H424a96 96 0 0 1-96-96V496a96 96 0 0 1 96-96z"
+        fill="#ffffff"/>
+  <circle cx="500" cy="584" r="34" fill="#15803d"/>
+  <circle cx="608" cy="584" r="34" fill="#15803d"/>
+  <circle cx="716" cy="584" r="34" fill="#15803d"/>
+</svg>

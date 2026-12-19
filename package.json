@@ -14,15 +14,15 @@
   "scripts": {
     "build:renderer": "vite build",
     "build:main": "node scripts/build.ts",
-    "build": "pnpm build:renderer && pnpm build:main",
-    "start": "pnpm build && electron .",
-    "server": "pnpm build && node dist/server/index.cjs",
+    "build": "corepack pnpm build:renderer && corepack pnpm build:main",
+    "start": "corepack pnpm build && electron .",
+    "server": "corepack pnpm build && node dist/server/index.cjs",
     "lint": "oxlint src scripts test",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
-    "test:ci": "pnpm lint && pnpm typecheck && pnpm test && pnpm build && node scripts/check-wiring.ts",
-    "test:ui": "pnpm build && playwright test",
-    "dist": "pnpm build && electron-builder --publish never"
+    "test:ci": "corepack pnpm lint && corepack pnpm typecheck && corepack pnpm test && corepack pnpm build && node scripts/check-wiring.ts",
+    "test:ui": "corepack pnpm build && playwright test",
+    "dist": "corepack pnpm build && electron-builder --publish never"
   },
   "dependencies": {
     "@puppeteer/browsers": "^3.3.3",

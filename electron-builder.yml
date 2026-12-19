@@ -1,0 +1,44 @@
+appId: io.github.sarthakkaushik927.standin
+productName: Stand-In
+directories:
+  output: release
+files:
+  - dist/main/**
+  - dist/preload/**
+  - dist/renderer/**
+  - personas/*.json
+  - assets/icon.png
+  - assets/icon.ico
+  - package.json
+extraResources:
+  - from: assets/update
+    to: update
+icon: assets/icon.png
+asar: true
+npmRebuild: false
+win:
+  executableName: Stand-In
+  icon: assets/icon.ico
+  target:
+    - target: nsis
+      arch: [x64]
+  artifactName: StandIn-Setup.exe
+nsis:
+  oneClick: true
+  perMachine: false
+mac:
+  target:
+    - target: dmg
+      arch: [universal]
+    - target: zip
+      arch: [universal]
+  category: public.app-category.productivity
+  identity: "-"
+  x64ArchFiles: "**/*"
+  artifactName: StandIn-macOS.${ext}
+linux:
+  target:
+    - target: AppImage
+      arch: [x64]
+  category: Utility
+  artifactName: StandIn-Linux.AppImage
