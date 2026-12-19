@@ -132,7 +132,7 @@ function Dashboard({ signOut }: { signOut: () => void }) {
   // Success messages fade on their own; errors stay until the next action or a click.
   useEffect(() => {
     if (!notice || notice.error) return;
-    const timer = setTimeout(() => setNotice(null), 3500);
+    const timer = setTimeout(() => setNotice(null), 5000);
     return () => clearTimeout(timer);
   }, [notice]);
 
