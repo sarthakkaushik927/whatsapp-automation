@@ -26,6 +26,7 @@ win:
 nsis:
   oneClick: true
   perMachine: false
+  include: assets/installer.nsh
 mac:
   target:
     - target: dmg

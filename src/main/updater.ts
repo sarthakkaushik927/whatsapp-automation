@@ -1,17 +1,19 @@
 import { execFile, spawn } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
 import { constants, createWriteStream } from 'node:fs';
-import { access, chmod, copyFile, mkdir, mkdtemp, readFile, realpath, stat, writeFile } from 'node:fs/promises';
+import { access, chmod, copyFile, mkdir, mkdtemp, readFile, realpath, rm, rmdir, stat, writeFile } from 'node:fs/promises';
 // Electron's patched fs treats app.asar as a folder and keeps it open, so deleting a staged package
 // with it fails (EBUSY). original-fs is Node's unpatched fs.
 import { promises as plainFs } from 'original-fs';
 import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { Readable, Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
+import { setTimeout as sleep } from 'node:timers/promises';
 import type { ReadableStream } from 'node:stream/web';
 import { promisify } from 'node:util';
 import type { UpdateInfo } from '../shared/types.ts';
 import { writeJson } from '../core/storage.ts';
+import { failedUpdate, leftoverStages, stagePrefix } from './leftovers.ts';
 import { findReleaseUpdate, releaseApi, updateAssets } from './release.ts';
 import type { ReleaseUpdate } from './release.ts';
 
@@ -83,7 +85,7 @@ async function stageUpdate(platform: Platform, install: { current: string; entry
   const parent = dirname(current);
   if (dirname(parent) === parent || current === parent) throw new Error('The install location cannot be updated.');
   await mkdir(dataDir, { recursive: true, mode: 0o700 });
-  const stage = await mkdtemp(join(parent, '.standin-stage-'));
+  const stage = await mkdtemp(join(parent, stagePrefix));
   const next = join(stage, 'next');
   try {
     const asset = platform === 'linux' ? next : join(stage, update.name);
@@ -109,9 +111,7 @@ async function stageUpdate(platform: Platform, install: { current: string; entry
     return { current, parent, stage, next, entry, health: join(dataDir, 'ready-' + randomUUID()),
       receipt: join(dataDir, 'last-result'), version: update.version, pid: process.pid };
   } catch (error) {
-    if (dirname(stage) === parent && basename(stage).startsWith('.standin-stage-')) {
-      await removeStage(stage);
-    }
+    await removeStage(stage);
     throw error;
   }
 }
@@ -120,13 +120,34 @@ async function removeStage(stage: string) {
   await plainFs.rm(stage, { recursive: true, force: true, maxRetries: 3 }).catch(() => {});
 }
 
+/**
+ * Setup keeps a full copy of itself for differential updates, which Stand-In does not use.
+ * The folder name is electron-builder's: the package name plus "-updater".
+ */
+async function removeCachedSetup() {
+  if (process.platform !== 'win32' || !process.env.LOCALAPPDATA) return;
+  const folder = join(process.env.LOCALAPPDATA, 'stand-in-updater');
+  await rm(join(folder, 'installer.exe'), { force: true }).then(() => rmdir(folder)).catch(() => {});
+}
+
+/** Waits for the Windows helper to take the plan. Withdraws it if the helper never starts. */
+async function waitForClaim(config: string) {
+  for (let i = 0; i < 100; i++) {
+    if (!await access(config).then(() => true, () => false)) return;
+    await sleep(200);
+  }
+  // Deleting the plan fails if the helper takes it at this moment, and then the update goes ahead.
+  if (await rm(config).then(() => true, () => false)) throw new Error('Windows did not start the update helper.');
+}
+
 async function handoff(platform: Platform, plan: InstallPlan, assetsDir: string) {
   const env = { ...process.env };
   for (const key of ['APPIMAGE', 'APPDIR', 'OWD', 'ARGV0', 'ELECTRON_RUN_AS_NODE', 'STANDIN_UPDATE_HEALTH']) delete env[key];
   const output = { detached: true, stdio: 'ignore' as const, windowsHide: true, cwd: plan.parent, env };
   let child;
+  let config = '';
   if (platform === 'win32') {
-    const config = join(plan.stage, 'update.json');
+    config = join(plan.stage, 'update.json');
     await writeJson(config, plan);
     env.STANDIN_UPDATE_PLAN = config;
     const script = join(plan.stage, 'update.ps1');
@@ -146,6 +167,7 @@ async function handoff(platform: Platform, plan: InstallPlan, assetsDir: string)
     child.once('spawn', resolveSpawn);
   });
   child.unref();
+  if (config) await waitForClaim(config);
 }
 
 export async function createUpdater(options: {
@@ -156,11 +178,15 @@ export async function createUpdater(options: {
     ? await target(platform, process.execPath, process.env.APPIMAGE).catch(() => null)
     : null;
   const lastResult = await readFile(join(options.dataDir, 'last-result'), 'utf8').catch(() => '');
-  const failed = /^failed ([\d.]+)/.exec(lastResult)?.[1];
+  const failed = failedUpdate(lastResult, options.version);
+  // Until the helper confirms this start, it may still have to restore the previous version.
+  const unconfirmed = Boolean(process.env.STANDIN_UPDATE_HEALTH);
+  // Listed before this run can stage anything, so an update prepared now is never on the list.
+  const leftovers = install ? await leftoverStages(dirname(install.current), install.current) : [];
   let state: UpdateInfo = {
-    status: install ? failed ? 'error' : 'idle' : 'unsupported', version: failed ?? null, progress: null,
+    status: install ? failed ? 'error' : 'idle' : 'unsupported', version: failed?.version ?? null, progress: null,
     message: install
-      ? failed ? 'The previous update failed. The installed version was kept or restored.' : null
+      ? failed?.message ?? null
       : 'Updates are available from an installed Windows app, a macOS app bundle, or a Linux AppImage.',
   };
   let available: ReleaseUpdate | null = null;
@@ -226,8 +252,8 @@ export async function createUpdater(options: {
     async automatic() {
       if (!install) return;
       await check();
-      if (available?.version && available.version === failed) {
-        update({ status: 'error', message: 'The previous update failed. The installed version was kept or restored.' });
+      if (available?.version && available.version === failed?.version) {
+        update({ status: 'error', message: failed.message });
         return;
       }
       if (available) await prepare();
@@ -237,19 +263,32 @@ export async function createUpdater(options: {
       if (!plan) await prepare();
       if (plan) options.quit();
     },
+    /** Returns false if the update could not be handed over, so the caller must restart this version. */
     async apply() {
-      if (!plan || !platform) return;
-      try { await handoff(platform, plan, options.assetsDir); }
-      catch { await writeFile(plan.receipt, 'failed ' + plan.version).catch(() => {}); }
+      if (!plan || !platform) return false;
+      try {
+        await handoff(platform, plan, options.assetsDir);
+        return true;
+      } catch (error) {
+        await writeFile(plan.receipt, 'failed ' + plan.version + '\n' + (error instanceof Error ? error.message : '')).catch(() => {});
+        await removeStage(plan.stage);
+        return false;
+      }
+    },
+    /** Call only once the dashboard has loaded: it proves that the installed copy works without its backup. */
+    async removeOldCopies() {
+      if (!install) return;
+      if (unconfirmed) {
+        const result = await readFile(join(options.dataDir, 'last-result'), 'utf8').catch(() => '');
+        if (result.trim() !== 'installed ' + options.version) return;
+      }
+      await removeCachedSetup();
+      for (const stage of leftovers) await removeStage(stage);
     },
     async discard() {
       cancel.abort();
       await stageInFlight;
-      if (!plan) return;
-      const { stage, parent } = plan;
-      if (dirname(stage) === parent && basename(stage).startsWith('.standin-stage-')) {
-        await removeStage(stage);
-      }
+      if (plan) await removeStage(plan.stage);
     },
     get ready() { return plan !== null; },
   };

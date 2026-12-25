@@ -21,6 +21,7 @@ let updater: Awaited<ReturnType<typeof createUpdater>> | null = null;
 let autoUpdates = false;
 let manualUpdate = false;
 let updateTimer: NodeJS.Timeout | undefined;
+let cleanupTimer: NodeJS.Timeout | undefined;
 
 const root = app.getAppPath();
 const renderer = join(__dirname, '..', 'renderer', 'index.html');
@@ -30,6 +31,11 @@ const appIcon = join(root, 'assets', process.platform === 'win32' ? 'icon.ico' :
 
 function notify() {
   if (window && !window.isDestroyed()) window.webContents.send(IPC_STATE_CHANGED);
+}
+
+// An update helper waits for this process to end, so a stuck window or handle must not keep it alive.
+function exitWithin(ms: number) {
+  setTimeout(() => app.exit(0), ms).unref();
 }
 
 function showWindow() {
@@ -150,7 +156,11 @@ async function start() {
     trusted(event);
     const result = await invoke(desktopApi, method, args);
     if (method === 'updateSettings') await syncPreferences();
-    if (method === 'getState') void reportUpdateReady();
+    if (method === 'getState') {
+      void reportUpdateReady();
+      // Give a helper that has just started this version time to finish before clearing up after it.
+      cleanupTimer ??= setTimeout(() => { if (!quit) void desktopUpdater.removeOldCopies(); }, 30_000).unref();
+    }
     return result;
   });
   ipcMain.handle(IPC_OPEN_EXTERNAL, async (event, url: unknown) => {
@@ -179,14 +189,20 @@ else {
     if (quit) return;
     quit = true;
     clearInterval(updateTimer);
+    exitWithin(60_000);
     void (bot?.shutdown() ?? Promise.resolve()).then(async () => {
-      if ((autoUpdates || manualUpdate) && updater?.ready) await updater.apply();
-      else await updater?.discard();
+      if ((autoUpdates || manualUpdate) && updater?.ready) {
+        // Without a helper nothing else would bring Stand-In back.
+        if (!await updater.apply()) app.relaunch(process.env.APPIMAGE ? { execPath: process.env.APPIMAGE } : {});
+      } else {
+        await updater?.discard();
+      }
     }).finally(() => {
       tray?.destroy();
       tray = null;
       cleaned = true;
       app.quit();
+      exitWithin(5000);
     });
   });
   void app.whenReady().then(start).catch(error => {

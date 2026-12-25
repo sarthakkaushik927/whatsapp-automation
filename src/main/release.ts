@@ -20,15 +20,19 @@ function versionParts(value: string) {
   return /^(0|[1-9]\d{0,7})\.(0|[1-9]\d{0,7})\.(0|[1-9]\d{0,7})$/.exec(value)?.slice(1).map(Number);
 }
 
+export function isNewer(version: string, installed: string) {
+  const newer = versionParts(version);
+  const current = versionParts(installed);
+  if (!newer || !current) return false;
+  const delta = newer.map((part, index) => part - (current[index] ?? 0)).find(value => value !== 0);
+  return delta !== undefined && delta > 0;
+}
+
 export function findReleaseUpdate(data: unknown, installed: string, platform: keyof typeof updateAssets): ReleaseUpdate | null {
   const release = object(data);
   const tag = string(release.tag_name);
   const version = tag.startsWith('v') ? tag.slice(1) : '';
-  const newer = versionParts(version);
-  const current = versionParts(installed);
-  if (release.draft || release.prerelease || !newer || !current) return null;
-  const delta = newer.map((part, index) => part - (current[index] ?? 0)).find(value => value !== 0);
-  if (!delta || delta < 0) return null;
+  if (release.draft || release.prerelease || !isNewer(version, installed)) return null;
   const name = updateAssets[platform];
   const assets = Array.isArray(release.assets) ? release.assets.map(object) : [];
   const asset = assets.find(item => item.name === name);

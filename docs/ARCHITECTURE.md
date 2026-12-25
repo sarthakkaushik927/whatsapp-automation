@@ -23,6 +23,7 @@ flowchart LR
 | `src/server` | Dashboard and cookies over HTTP, SSE, and Postgres persistence |
 | `src/renderer` | One React dashboard for Electron and browsers |
 | `assets/update` | Helpers that swap installed packages after Electron exits |
+| `assets/installer.nsh` | Setup step that removes old copies after installing |
 | `test` | Vitest coverage and Playwright smoke tests |
 
 The core evaluates the global switch, self-chat setting, private lists, group settings, per-chat overrides and quiet hours. It checks for a direct AI identity question before requesting a model reply, and limits memory, concurrent replies per chat and provider retries. Automatic replies recheck rules before sending. Drafts wait for explicit approval.

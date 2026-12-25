@@ -22,7 +22,11 @@ The desktop app saves keys through Electron’s OS-backed credential storage. In
 
 ### Updates
 
-Open **Settings → App updates** and select **Check for updates**. Select **Download and install update** for an immediate restart. Automatic updates are enabled by default. Stand-In checks on startup and every six hours, then installs a prepared update on the next quit. It retains the previous package until the replacement dashboard starts, and restores it if the replacement fails its startup check.
+Open **Settings → App updates** and select **Check for updates**. Select **Download and install update** for an immediate restart. Automatic updates are enabled by default. Stand-In checks on startup and every six hours, then installs a prepared update on the next quit. It retains the previous package until the replacement dashboard starts, and restores it if the replacement fails its startup check. Settings then shows the reason.
+
+Neither route keeps an old copy. Stand-In removes the previous version, and the leftovers of an interrupted update, once the new dashboard has loaded. Setup does the same when it installs over an existing copy.
+
+On Windows, v0.1.5 cannot install updates itself. Download the latest `StandIn-Setup-<version>.exe` and run it once; it replaces the old version and keeps your data.
 
 Windows supports the installed NSIS build. On macOS, copy Stand-In to a writable Applications folder first. Linux supports a writable AppImage. The desktop artifacts require local permission to run unsigned or ad-hoc-signed builds. The app keeps your profile in the existing application data directory through the update.
 
